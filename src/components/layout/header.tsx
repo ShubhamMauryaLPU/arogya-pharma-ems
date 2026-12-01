@@ -32,7 +32,7 @@ export function Header({ desktopSidebarOpen, mobileSidebarOpen, onToggleDesktopS
         </Button>
         <button
           type="button"
-          className={`absolute top-8 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 shadow-sm hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 lg:inline-flex dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 ${desktopSidebarOpen ? "left-0 -translate-x-1/2" : "left-3"}`}
+          className="absolute left-3 top-8 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 shadow-sm hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 lg:inline-flex dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800"
           aria-label={desktopSidebarOpen ? "Close navigation" : "Open navigation"}
           aria-expanded={desktopSidebarOpen}
           aria-controls="desktop-sidebar"

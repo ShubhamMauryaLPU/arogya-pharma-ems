@@ -42,7 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#workspace-content" className="sr-only z-50 rounded-md bg-white p-3 text-zinc-900 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
-        <div id="desktop-sidebar" className={`sticky top-0 hidden h-dvh w-64 shrink-0 ${desktopOpen ? "lg:flex" : ""}`}>
+        <div id="desktop-sidebar" className={`sticky top-0 z-30 hidden h-dvh w-64 shrink-0 ${desktopOpen ? "lg:flex" : ""}`}>
           <Sidebar role={role} />
         </div>
 

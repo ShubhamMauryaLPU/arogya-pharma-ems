@@ -7,6 +7,7 @@ import { usePrivateMenus } from "../queries/use-private-menus";
 import { menuContainsPath } from "../private-navigation";
 import type { MenuTreeNode } from "../types";
 import { MenuIcon } from "./menu-icon";
+import { SidebarMenuTree } from "./sidebar-menu-tree";
 
 function MenuNode({ menu, pathname, onNavigate }: {
   menu: MenuTreeNode;
@@ -48,7 +49,7 @@ function MenuNode({ menu, pathname, onNavigate }: {
   );
 }
 
-export function PrivateMenuNavigation({ onNavigate }: { onNavigate?: () => void }) {
+export function PrivateMenuNavigation({ onNavigate, variant = "inline" }: { onNavigate?: () => void; variant?: "inline" | "flyout" }) {
   const pathname = usePathname();
   const query = usePrivateMenus();
 
@@ -62,6 +63,8 @@ export function PrivateMenuNavigation({ onNavigate }: { onNavigate?: () => void 
     );
   }
   if (!query.data?.length) return <p className="px-3 text-sm text-zinc-500">No navigation items have been assigned.</p>;
+
+  if (variant === "flyout") return <SidebarMenuTree key={pathname} menus={query.data} pathname={pathname} onNavigate={onNavigate} />;
 
   return (
     <ul className="space-y-1">

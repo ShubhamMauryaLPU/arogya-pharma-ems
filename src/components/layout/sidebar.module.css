@@ -1,0 +1,48 @@
+.sidebar {
+  --sidebar-surface: #fff;
+  --sidebar-text: #183c33;
+  --sidebar-muted: #5f716b;
+  --sidebar-border: #dfe8e1;
+  --sidebar-hover: #f0f7f2;
+  --sidebar-link: #126c53;
+  --sidebar-accent: #126c53;
+  --sidebar-active-text: #fff;
+  --sidebar-radius: .5rem;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--sidebar-surface);
+  border-right: 1px solid var(--sidebar-border);
+  color: var(--sidebar-text);
+  box-shadow: 2px 0 14px #183c3305;
+}
+:global([data-theme="dark"]) .sidebar {
+  --sidebar-surface: #101d18;
+  --sidebar-text: #e6f2e9;
+  --sidebar-muted: #b2c5b8;
+  --sidebar-border: #31463a;
+  --sidebar-hover: #172b22;
+  --sidebar-link: #8ad3af;
+  --sidebar-accent: #8ad3af;
+  --sidebar-active-text: #101d18;
+}
+.brandRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 80px; padding: 18px 16px; border-bottom: 1px solid var(--sidebar-border); flex-shrink: 0; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; }
+.brand img { border-radius: 8px; flex-shrink: 0; }
+.brand strong { display: block; color: var(--sidebar-text); font-size: .875rem; line-height: 1.3; font-weight: 650; }
+.brand small { display: block; color: var(--sidebar-muted); font-size: .6875rem; margin-top: 4px; line-height: 1.4; }
+.navigation { display: flex; flex-direction: column; gap: 24px; min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px 12px 18px; scrollbar-width: thin; scrollbar-color: var(--sidebar-muted) transparent; }
+.navigation > * { flex-shrink: 0; }
+.commonSection { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--sidebar-border); }
+.sectionTitle { padding: 0 14px; margin: 0 0 8px; color: var(--sidebar-muted); font-size: .625rem; font-weight: 650; text-transform: uppercase; letter-spacing: .1em; }
+.fallbackLinks { display: grid; gap: 5px; }
+.fallbackLink { display: flex; align-items: center; gap: 12px; min-height: 44px; border-radius: var(--sidebar-radius); padding: 11px 14px; color: var(--sidebar-text); font-size: .8125rem; line-height: 1.45; font-weight: 550; text-decoration: none; transition: background .15s, color .15s; }
+.fallbackLink > svg { color: var(--sidebar-accent); width: 21px; height: 21px; }
+.fallbackLink:hover { background: var(--sidebar-hover); }
+.fallbackLink[data-active] { background: var(--sidebar-accent); color: var(--sidebar-active-text); box-shadow: 0 5px 14px #126c5320; }
+.fallbackLink[data-active] > svg { color: var(--sidebar-active-text); }
+.sidebar :is(a, button, summary):focus-visible { outline: 2px solid var(--sidebar-accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .fallbackLink { transition: none; } }
