@@ -3,16 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ADMIN_NAV_ITEMS,
   COMMON_NAV_ITEMS,
   EMPLOYEE_NAV_ITEMS,
-  SUPERADMIN_NAV_ITEMS,
   type NavItem,
 } from "@/config/navigation";
 import { canAccessArea } from "@/lib/auth/rbac";
 import { cn } from "@/lib/utils/format";
 import type { EmployeeRole } from "@/features/auth/types";
 import { Button } from "@/components/ui/button";
+import { PrivateMenuNavigation } from "@/features/menus/components/private-menu-navigation";
 
 function renderNavSection(
   heading: string,
@@ -74,12 +73,11 @@ export function Sidebar({ role, onNavigate, onClose }: {
         )}
       </div>
       <nav aria-label="Main navigation" className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-4">
-        {canAccessArea(role, "superadmin") &&
-          renderNavSection("Super Admin", SUPERADMIN_NAV_ITEMS, pathname, onNavigate)}
-        {canAccessArea(role, "admin") &&
-          renderNavSection("Admin", ADMIN_NAV_ITEMS, pathname, onNavigate)}
-        {canAccessArea(role, "employee") &&
-          renderNavSection("Employee Portal", EMPLOYEE_NAV_ITEMS, pathname, onNavigate)}
+        {canAccessArea(role, "admin") ? (
+          <PrivateMenuNavigation onNavigate={onNavigate} />
+        ) : canAccessArea(role, "employee") ? (
+          renderNavSection("Employee Portal", EMPLOYEE_NAV_ITEMS, pathname, onNavigate)
+        ) : null}
         {renderNavSection("Common", COMMON_NAV_ITEMS, pathname, onNavigate)}
       </nav>
     </aside>

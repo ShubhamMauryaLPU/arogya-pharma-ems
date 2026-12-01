@@ -7,7 +7,7 @@ export default function AdminDashboardPage() {
       <div>
         <h1 className="text-2xl font-bold">Admin Dashboard</h1>
         <p className="text-sm text-zinc-500">
-          Dedicated portal for Admin (AD) workforce operations: employees, departments, and attendance.
+          Shared workspace for Admin and Super Admin pharmacy and workforce operations.
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

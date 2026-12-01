@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 
-export default function SuperAdminRolesPage() {
+export default function AdminRolesPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -12,7 +12,7 @@ export default function SuperAdminRolesPage() {
           </p>
         </div>
         <Link
-          href="/superadmin/roles/create"
+          href="/admin/roles/create"
           className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900"
         >
           Create Role

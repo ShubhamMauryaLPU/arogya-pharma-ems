@@ -1,7 +1,16 @@
-/* Pharma EMS theme tokens placeholder */
-:root {
+/* Pharma EMS theme tokens */
+:root,
+[data-theme="light"] {
   --ems-surface: #ffffff;
   --ems-surface-muted: #f4f4f5;
   --ems-border: #e4e4e7;
   --ems-accent: #0f766e;
+}
+
+[data-theme="dark"],
+.dark {
+  --ems-surface: #09090b;
+  --ems-surface-muted: #18181b;
+  --ems-border: #27272a;
+  --ems-accent: #14b8a6;
 }

@@ -12,7 +12,7 @@ import { proxy } from "@/proxy";
 
 describe("role policy", () => {
   it.each([
-    ["SA", "super_admin", "/superadmin/dashboard"],
+    ["SA", "super_admin", "/admin/dashboard"],
     [" AD ", "admin", "/admin/dashboard"],
     ["staff", "staff", "/employee/dashboard"],
     ["DOCTOR", "doctor", "/employee/dashboard"],

@@ -42,9 +42,55 @@ describe("current user query", () => {
     vi.spyOn(authService, "me").mockResolvedValue({ success: true, user: { ...user, userType: "customer" } });
     await expect(client.fetchQuery(currentUserOptions())).resolves.toBeNull();
   });
+
+  it("keeps server-verified initialUser fresh without redundant automatic refetches", async () => {
+    const me = vi.spyOn(authService, "me");
+    const options = currentUserOptions(user);
+    expect(options.refetchOnMount).toBe(false);
+    expect(options.refetchOnWindowFocus).toBe(false);
+    expect(options.refetchOnReconnect).toBe(false);
+    expect(options.refetchInterval).toBe(false);
+    expect(options.staleTime).toBeGreaterThan(0);
+
+    const observer = new QueryObserver(client, options);
+    const unsubscribe = observer.subscribe(() => {});
+    expect(observer.getCurrentResult().data).toEqual(user);
+    await Promise.resolve();
+    expect(me).not.toHaveBeenCalled();
+    unsubscribe();
+  });
 });
 
 describe("authentication mutations", () => {
+  it("uses the user returned by employee login without an extra /api/auth/me call", async () => {
+    const me = vi.spyOn(authService, "me");
+    vi.spyOn(authService, "login").mockResolvedValue({ success: true, message: "Signed in", user });
+
+    await client.getMutationCache().build(client, loginOptions(client)).execute({
+      identifier: user.email,
+      password: "password",
+    });
+
+    expect(me).not.toHaveBeenCalled();
+    expect(client.getQueryData(authKeys.session)).toEqual(user);
+  });
+
+  it("rejects customer user payloads returned directly from login", async () => {
+    vi.spyOn(authService, "login").mockResolvedValue({
+      success: true,
+      message: "Signed in",
+      user: { ...user, userType: "customer" },
+    });
+
+    await expect(
+      client.getMutationCache().build(client, loginOptions(client)).execute({
+        identifier: user.email,
+        password: "password",
+      }),
+    ).rejects.toThrow("employee portal access");
+    expect(client.getQueryData(authKeys.session)).toBeNull();
+  });
+
   it("replaces the session, drops old employee data, and keeps observers attached", async () => {
     const oldUser = { ...user, id: "previous-user" };
     client.setQueryData(authKeys.session, oldUser);

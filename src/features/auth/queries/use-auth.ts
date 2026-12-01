@@ -5,7 +5,12 @@ import { currentUserOptions, loginOptions, logoutOptions, verifyOtpOptions } fro
 import type { AuthUser } from "@/features/auth/types";
 
 export function useCurrentUser(initialUser?: AuthUser) {
-  return useQuery(currentUserOptions(initialUser));
+  return useQuery({
+    ...currentUserOptions(initialUser),
+    // Server layouts (RoleShell / GuestOnly) already verify the session via DAL.
+    // Avoid client-side /api/auth/me polling or firing on unauthenticated routes.
+    enabled: Boolean(initialUser),
+  });
 }
 
 export function useLogin() {

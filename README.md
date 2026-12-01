@@ -16,8 +16,7 @@ src/
     (auth)/                    Login, OTP verification, forgot password
     (protected)/               Verified session and shared application shell
       (common)/                Dashboard redirect, profile, security, unauthorized
-      superadmin/              Company, admins, roles, menus, dashboard
-      admin/                   Employees, departments, attendance, dashboard
+      admin/                   Shared Admin/Super Admin workspace and menu destinations
       employee/                Personal dashboard, attendance, team
     api/                       Same-origin backend endpoints
   features/                    Business code grouped by domain
@@ -42,7 +41,7 @@ src/
 tests/                         Authorization, auth lifecycle, Query cache and API tests
 ```
 
-The `@/` alias resolves to [src](src). Route groups in parentheses do not change URLs. For example, `(protected)/(common)/profile` remains `/profile`. Existing `/superadmin`, `/admin`, and `/employee` URLs are preserved; their index routes redirect to their dashboards.
+The `@/` alias resolves to [src](src). Route groups in parentheses do not change URLs. For example, `(protected)/(common)/profile` remains `/profile`. Admin and Super Admin both use `/admin/dashboard` and the same protected admin folder. Legacy `/superadmin/*` URLs redirect to `/admin/*`.
 
 ## Shared responsive layout
 
@@ -54,7 +53,7 @@ At widths of 1024px and above, the sidebar starts open and the header button col
 
 | Area | Allowed roles |
 | --- | --- |
-| `/superadmin/*` | Superadmin |
+| `/superadmin/*` | Redirects to the shared protected `/admin/*` workspace |
 | `/admin/*` | Admin and superadmin |
 | `/employee/*` | All EMS roles |
 | Common authenticated pages | All EMS roles |
@@ -65,11 +64,19 @@ EMS roles are `super_admin`, `admin`, `pharmacist`, `doctor`, `delivery_partner`
 
 Session reads stay under Suspense because this project enables Next.js Cache Components. Server utilities are marked `server-only`.
 
+## Authenticated navigation
+
+Admin and Super Admin share the backend-driven sidebar in the protected [admin folder](src/app/(protected)/admin). The browser requests `GET /api/menus?position=sidebar`; this route verifies the employee session and calls `GET /api/v1/menu?format=tree&position=sidebar` with the server-held bearer token. It returns only private employee menus for the verified role, preserving sequence and nested children. Both administrator roles select the `/admin` branches from the mixed-role backend response. Private menus are never requested by the public layout.
+
+[Menu queries](src/features/menus/queries/private-menu-options.ts) scope the browser cache by employee ID, role, and position, support request cancellation, and display loading, empty, and retry states. The existing employee portal navigation remains in place for other employee roles. Menu visibility does not replace server authorization on pages or API operations.
+
+The supplied admin menu destinations resolve to protected pages. Existing company, administrator, role, and menu pages now live under `/admin`. [Module pages](src/app/(protected)/admin/[module]/page.tsx) cover the new catalogue, stock, order, delivery, finance, reporting, settings, and support destinations with explicit placeholders until their management tools are implemented. Employee listing and profile views retain their existing behavior.
+
 ## Auth context and queries
 
 [AuthProvider](src/context/auth-context.tsx) wraps both authentication and protected layouts. Protected pages start with a server-verified user. Use `useAuth()` in client components for `user`, `role`, `isAuthenticated`, `isLoading`, `isSubmitting`, `error`, `canAccess`, `login`, `verifyOtp`, `logout`, and `refreshUser`. There is no client-side role setter.
 
-The current user is held in the Query cache and revalidated on mounting, focus, reconnect, and every minute. A rejected session returns to login; a changed identity or role reloads the server-authorized shell. Transient session-request errors are available through `error`. Password/OTP completion fetches the verified user. Successful sign-out cancels requests, clears the Query cache, and performs a full navigation to discard cached pages.
+The current user is held in the Query cache and seeded from the server-verified `initialUser` on protected layouts without polling `/api/auth/me` on mount, focus, reconnect, or timers, and without querying `/api/auth/me` on guest auth pages. Explicit `refreshUser()` calls revalidate against `/api/auth/me` and return to login or reload if the session or role changed. Transient session-request errors are available through `error`. Password login stores the returned employee user directly (or fetches `/api/auth/me` when omitted, such as after OTP verification). Successful sign-out cancels requests, clears the Query cache, and performs a full navigation to discard cached pages.
 
 The frontend `/api/auth/continue` and `/api/auth/login` handlers call the backend's employee-specific `/api/v1/auth/emp/continue` and `/api/v1/auth/emp/login` endpoints. These select the Employee schema directly, including when an email also belongs to a customer. They do not use the general customer/user login endpoints. The request bodies remain `{ identifier }` and `{ identifier, password }`, supporting employee email or ARG username. OTP verification uses the existing shared `/api/v1/auth/login/verify-otp` endpoint; session verification uses `/api/v1/auth/me`. The frontend rejects non-employee sessions.
 
@@ -94,7 +101,7 @@ Use explicit imports such as `@/features/employees/queries/use-employees`; avoid
 
 ## Existing unfinished features
 
-Company, department, and role API routes retain their existing 501 responses because backend routes are not connected here. Their services are scaffolding. Attendance, team, admin-management, employee creation/detail, and several settings screens remain placeholders; this restructuring does not implement those backend workflows. The employee list and existing password/OTP flows require a running compatible backend.
+Company, department, and role API routes retain their existing 501 responses because backend routes are not connected here. Their services are scaffolding. Attendance, team, admin-management, employee creation/detail, and the new admin module pages remain placeholders. The menu page displays assigned navigation; it does not yet provide a menu editor. The employee list and existing password/OTP flows require a running compatible backend.
 
 ## Checks
 

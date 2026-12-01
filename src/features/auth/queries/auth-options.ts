@@ -27,19 +27,38 @@ export function currentUserOptions(initialUser?: AuthUser) {
     queryKey: authKeys.session,
     queryFn: ({ signal }) => fetchUser(signal),
     initialData: initialUser,
-    staleTime: 0,
+    staleTime: initialUser ? 5 * 60_000 : 0,
     retry: false,
-    refetchInterval: 60_000,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchInterval: false,
   });
 }
 
-async function completeSignIn(client: QueryClient) {
+function isValidEmployeeUser(user: AuthUser | null | undefined): user is AuthUser {
+  return Boolean(
+    user &&
+      user.userType === USER_TYPE.EMPLOYEE &&
+      normalizeEmployeeRole(user.role?.name),
+  );
+}
+
+async function completeSignIn(client: QueryClient, candidateUser?: AuthUser) {
   await client.cancelQueries();
   // Remove data belonging to the previous identity while keeping the active
   // session observer attached to its query.
   client.removeQueries({ predicate: (query) => query.queryKey[0] !== authKeys.all[0] });
+  if (candidateUser) {
+    if (!isValidEmployeeUser(candidateUser)) {
+      client.setQueryData(authKeys.session, null);
+      throw new Error("This account does not have employee portal access.");
+    }
+    client.setQueryData(authKeys.session, candidateUser);
+    return;
+  }
   client.setQueryData(authKeys.session, null);
-  const user = await client.fetchQuery(currentUserOptions());
+  const user = await client.fetchQuery({ ...currentUserOptions(), staleTime: 0 });
   if (!user) throw new Error("This account does not have employee portal access.");
 }
 
@@ -50,7 +69,7 @@ export function loginOptions(client: QueryClient) {
       if (result.nextStep === "otp") {
         if (!result.challengeId) throw new Error("Missing login challenge. Please start sign in again.");
       } else {
-        await completeSignIn(client);
+        await completeSignIn(client, result.user);
       }
       return result;
     },

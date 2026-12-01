@@ -28,8 +28,7 @@ export function OtpForm({ challengeId }: { challengeId?: string }) {
     setLoading(true);
     try {
       await verifyOtp(challengeId, code.trim());
-      router.push("/dashboard");
-      router.refresh();
+      router.replace("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "OTP verification failed");
     } finally {
@@ -43,6 +42,7 @@ export function OtpForm({ challengeId }: { challengeId?: string }) {
         id="otp"
         label="6-Digit Login Code"
         inputMode="numeric"
+        autoComplete="one-time-code"
         maxLength={6}
         placeholder="000000"
         value={code}
@@ -50,7 +50,7 @@ export function OtpForm({ challengeId }: { challengeId?: string }) {
         disabled={loading}
         required
       />
-      {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{error}</p>}
       <Button type="submit" className="w-full" disabled={loading}>
         {loading ? "Verifying..." : "Verify & Sign in"}
       </Button>

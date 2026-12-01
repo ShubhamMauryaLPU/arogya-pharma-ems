@@ -1,11 +1,12 @@
 import { apiClient } from "@/lib/api/client";
-import type { MenuTreeNode } from "@/features/menus/types";
+import type { MenuListResponse, MenuPosition, MenuTreeNode } from "@/features/menus/types";
 
 export const menuService = {
-  getPrivateMenus: (position?: "sidebar" | "topbar") => {
+  getPrivateMenus: (position?: MenuPosition, signal?: AbortSignal) => {
     const query = position ? `?position=${position}` : "";
-    return apiClient<{ success: boolean; data: MenuTreeNode[] }>(
+    return apiClient<MenuListResponse>(
       `/api/menus${query}`,
+      { signal },
     );
   },
 

@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { canAccessArea, normalizeEmployeeRole } from "@/lib/auth/rbac";
+import { authKeys } from "@/features/auth/queries/auth-options";
 import { useCurrentUser, useLogin, useLogout, useVerifyOtp } from "@/features/auth/queries/use-auth";
 import type { AuthUser, EmployeeRole, RoleArea, LoginResponse } from "@/features/auth/types";
 
@@ -28,20 +29,19 @@ export function AuthProvider({ initialUser, children }: {
 }) {
   const client = useQueryClient();
   const session = useCurrentUser(initialUser);
-  const user = session.data ?? null;
+  const user = session.data ?? initialUser ?? null;
   const role = normalizeEmployeeRole(user?.role?.name);
 
   useEffect(() => {
-    if (!initialUser || !session.isSuccess) return;
-    if (!user) {
-      client.clear();
-      window.location.replace("/login");
-    } else if (user.id !== initialUser.id || user.role.name !== initialUser.role.name) {
-      // Re-run server authorization and discard data when identity or permissions change.
-      client.clear();
-      window.location.reload();
+    if (!initialUser) return;
+    const cached = client.getQueryData<AuthUser | null>(authKeys.session);
+    if (
+      cached?.id !== initialUser.id ||
+      cached?.role?.name !== initialUser.role?.name
+    ) {
+      client.setQueryData(authKeys.session, initialUser);
     }
-  }, [client, initialUser, session.isSuccess, user]);
+  }, [client, initialUser]);
 
   const loginMutation = useLogin();
   const otpMutation = useVerifyOtp();
@@ -52,7 +52,7 @@ export function AuthProvider({ initialUser, children }: {
       user,
       role,
       isAuthenticated: !!user,
-      isLoading: session.isPending,
+      isLoading: Boolean(initialUser) && session.isPending,
       isSubmitting: loginMutation.isPending || otpMutation.isPending || logoutMutation.isPending,
       error: session.error,
       canAccess: (area) => canAccessArea(role, area),
@@ -66,7 +66,21 @@ export function AuthProvider({ initialUser, children }: {
       refreshUser: async () => {
         const result = await session.refetch();
         if (result.error) throw result.error;
-        return result.data ?? null;
+        const nextUser = result.data ?? null;
+        if (initialUser) {
+          if (!nextUser) {
+            client.clear();
+            window.location.replace("/login");
+          } else if (
+            nextUser.id !== initialUser.id ||
+            nextUser.role.name !== initialUser.role.name
+          ) {
+            // Re-run server authorization and discard data when identity or permissions change.
+            client.clear();
+            window.location.reload();
+          }
+        }
+        return nextUser;
       },
     }}>
       {children}

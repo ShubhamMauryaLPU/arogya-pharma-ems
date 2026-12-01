@@ -17,11 +17,13 @@ export default function VerifyOtpPage({
   searchParams: Promise<{ challengeId?: string }>;
 }) {
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold">Verify Login Code</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          Enter the 6-digit code sent to your registered email.
+    <div className="space-y-6">
+      <div className="space-y-1.5">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+          Verify login code
+        </h1>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          Enter the 6-digit verification code sent to your registered email.
         </p>
       </div>
       <Suspense fallback={<p className="text-sm text-zinc-500">Loading challenge...</p>}>
@@ -30,9 +32,9 @@ export default function VerifyOtpPage({
       <div>
         <Link
           href="/login"
-          className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
+          className="text-xs font-medium text-teal-700 hover:underline dark:text-teal-400"
         >
-          Back to login
+          Back to sign in
         </Link>
       </div>
     </div>

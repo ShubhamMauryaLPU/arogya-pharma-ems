@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { useAuth } from "@/context/auth-context";
 
 export function Header({ desktopSidebarOpen, mobileSidebarOpen, onToggleDesktopSidebar, onOpenMobileSidebar }: {
@@ -52,6 +53,7 @@ export function Header({ desktopSidebarOpen, mobileSidebarOpen, onToggleDesktopS
           </div>
         )}
         {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+        <ThemeToggle className="min-h-11 shrink-0" />
         <Button variant="secondary" size="sm" className="min-h-11 shrink-0" onClick={handleLogout} disabled={isSubmitting}>
           {isSubmitting ? "Signing out..." : "Sign out"}
         </Button>

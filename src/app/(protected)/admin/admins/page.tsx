@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 
-export default function SuperAdminAdminsPage() {
+export default function AdminAccountsPage() {
   return (
     <div className="space-y-6">
       <div>
