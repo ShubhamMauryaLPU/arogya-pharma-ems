@@ -7,7 +7,7 @@ import { fetchBackend } from "@/lib/api/backend";
 export async function POST(request: NextRequest) {
   try {
     const body = await request.text();
-    const upstream = await fetchBackend(BACKEND_ENDPOINTS.AUTH_LOGIN, {
+    const upstream = await fetchBackend(BACKEND_ENDPOINTS.EMPLOYEE_AUTH_LOGIN, {
       method: "POST",
       body,
     });

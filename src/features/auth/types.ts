@@ -60,6 +60,7 @@ export interface ContinueLoginResponse {
 export interface LoginResponse {
   success: boolean;
   message: string;
+  user?: AuthUser;
   nextStep?: "otp";
   authPreference?: AuthPreference;
   challengeId?: string;

@@ -44,6 +44,12 @@ tests/                         Authorization, auth lifecycle, Query cache and AP
 
 The `@/` alias resolves to [src](src). Route groups in parentheses do not change URLs. For example, `(protected)/(common)/profile` remains `/profile`. Existing `/superadmin`, `/admin`, and `/employee` URLs are preserved; their index routes redirect to their dashboards.
 
+## Shared responsive layout
+
+Every authenticated route is wrapped by [RoleShell](src/components/layout/role-shell.tsx), which verifies the session and passes its children into [AppShell](src/components/layout/app-shell.tsx). Add new authenticated pages under the protected route group to inherit the sidebar and header automatically.
+
+At widths of 1024px and above, the sidebar starts open and the header button collapses or restores it. Below 1024px, the sidebar starts closed and the menu button opens a modal drawer. The drawer traps focus, locks background scrolling, closes with its close button, Escape, a backdrop click, or a navigation link, and closes when resizing to desktop. Navigation stays filtered by the employee's role. The shared header and page padding adapt to smaller screens.
+
 ## Access policy
 
 | Area | Allowed roles |
@@ -65,7 +71,9 @@ Session reads stay under Suspense because this project enables Next.js Cache Com
 
 The current user is held in the Query cache and revalidated on mounting, focus, reconnect, and every minute. A rejected session returns to login; a changed identity or role reloads the server-authorized shell. Transient session-request errors are available through `error`. Password/OTP completion fetches the verified user. Successful sign-out cancels requests, clears the Query cache, and performs a full navigation to discard cached pages.
 
-Access/refresh tokens returned by the backend are stored in HttpOnly cookies and removed from the JSON response. The access cookie lasts 15 minutes. Refresh cookies are stored when supplied by the backend; `/api/auth/refresh` supports explicit refresh, but automatic renewal is not configured. The current backend login/OTP controllers return only the access token, so refresh and backend session revocation require a backend contract change. Local logout still clears the frontend cookies. Expired sessions require sign-in.
+The frontend `/api/auth/continue` and `/api/auth/login` handlers call the backend's employee-specific `/api/v1/auth/emp/continue` and `/api/v1/auth/emp/login` endpoints. These select the Employee schema directly, including when an email also belongs to a customer. They do not use the general customer/user login endpoints. The request bodies remain `{ identifier }` and `{ identifier, password }`, supporting employee email or ARG username. OTP verification uses the existing shared `/api/v1/auth/login/verify-otp` endpoint; session verification uses `/api/v1/auth/me`. The frontend rejects non-employee sessions.
+
+Access/refresh tokens returned by the backend are stored in HttpOnly cookies and removed from the JSON response. The access cookie lasts 15 minutes. Employee password login now supplies a refresh token, allowing the existing logout handler to revoke that backend session. The shared OTP controller currently returns only an access token, so OTP logout clears the frontend cookies without backend refresh-session revocation. `/api/auth/refresh` supports explicit refresh when a refresh cookie exists, but automatic renewal is not configured. Expired sessions require sign-in.
 
 [QueryProvider](src/providers/query-provider.tsx) uses the [QueryClient factory](src/lib/query/client.ts): each server call gets a fresh client, and browser renders reuse a stable client, including during initial suspension. Defaults are a 30-second stale time, one retry for transient query failures, no retries for HTTP 4xx, and no mutation retries. Caches are memory-only. [Employee hooks](src/features/employees/queries/use-employees.ts) scope reads by user and role, pass cancellation signals, and invalidate employee data after create/update. The employee directory uses these hooks and handles loading, empty, and error states.
 
