@@ -1,0 +1,40 @@
+export interface CompanyAddress {
+  line1: string;
+  line2?: string | null;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  coordinates?: { lat: number; lng: number } | null;
+}
+
+export interface CompanyLicense {
+  type: string;
+  number: string;
+  issuingAuthority?: string | null;
+  issuedOn?: string | null;
+  expiresOn?: string | null;
+}
+
+export interface Company {
+  _id: string;
+  legalName: string;
+  displayName?: string | null;
+  entityType?: string | null;
+  description?: string | null;
+  gstin?: string | null;
+  cin?: string | null;
+  incorporatedOn?: string | null;
+  registeredAddress?: CompanyAddress | null;
+  billingAddress?: CompanyAddress | null;
+  email?: string | null;
+  phone?: string | null;
+  supportEmail?: string | null;
+  supportPhone?: string | null;
+  website?: string | null;
+  logoUrl?: string | null;
+  licenses: CompanyLicense[];
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}

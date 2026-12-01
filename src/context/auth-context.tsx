@@ -1,0 +1,81 @@
+"use client";
+
+import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { canAccessArea, normalizeEmployeeRole } from "@/lib/auth/rbac";
+import { useCurrentUser, useLogin, useLogout, useVerifyOtp } from "@/features/auth/queries/use-auth";
+import type { AuthUser, EmployeeRole, RoleArea, LoginResponse } from "@/features/auth/types";
+
+interface AuthContextValue {
+  user: AuthUser | null;
+  role: EmployeeRole | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  isSubmitting: boolean;
+  error: Error | null;
+  canAccess: (area: RoleArea) => boolean;
+  login: (identifier: string, password: string) => Promise<LoginResponse>;
+  verifyOtp: (challengeId: string, code: string) => Promise<void>;
+  logout: () => Promise<void>;
+  refreshUser: () => Promise<AuthUser | null>;
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+export function AuthProvider({ initialUser, children }: {
+  initialUser?: AuthUser;
+  children: ReactNode;
+}) {
+  const client = useQueryClient();
+  const session = useCurrentUser(initialUser);
+  const user = session.data ?? null;
+  const role = normalizeEmployeeRole(user?.role?.name);
+
+  useEffect(() => {
+    if (!initialUser || !session.isSuccess) return;
+    if (!user) {
+      client.clear();
+      window.location.replace("/login");
+    } else if (user.id !== initialUser.id || user.role.name !== initialUser.role.name) {
+      // Re-run server authorization and discard data when identity or permissions change.
+      client.clear();
+      window.location.reload();
+    }
+  }, [client, initialUser, session.isSuccess, user]);
+
+  const loginMutation = useLogin();
+  const otpMutation = useVerifyOtp();
+  const logoutMutation = useLogout();
+
+  return (
+    <AuthContext value={{
+      user,
+      role,
+      isAuthenticated: !!user,
+      isLoading: session.isPending,
+      isSubmitting: loginMutation.isPending || otpMutation.isPending || logoutMutation.isPending,
+      error: session.error,
+      canAccess: (area) => canAccessArea(role, area),
+      login: (identifier, password) => loginMutation.mutateAsync({ identifier, password }),
+      verifyOtp: (challengeId, code) => otpMutation.mutateAsync({ challengeId, code }),
+      logout: async () => {
+        await logoutMutation.mutateAsync();
+        // Discard Next's route cache after the server clears the cookies.
+        window.location.replace("/login");
+      },
+      refreshUser: async () => {
+        const result = await session.refetch();
+        if (result.error) throw result.error;
+        return result.data ?? null;
+      },
+    }}>
+      {children}
+    </AuthContext>
+  );
+}
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth must be used within AuthProvider");
+  return context;
+}

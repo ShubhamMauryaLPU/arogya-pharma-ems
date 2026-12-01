@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Arogya Pharma EMS
 
-## Getting Started
+Next.js 16 App Router, React 19, TypeScript, Tailwind CSS, and TanStack Query v5.
 
-First, run the development server:
+## Setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+1. Run `npm install`.
+2. Copy [.env.example](.env.example) to `.env.local` and set `BACKEND_API_URL` to the authentication/employee backend (default: `http://localhost:4186`). This value stays on the server.
+3. Start the backend, then run `npm run dev` and open http://localhost:3000.
+
+## Source structure
+
+```text
+src/
+  app/                         Routes, layouts, and API handlers only
+    (auth)/                    Login, OTP verification, forgot password
+    (protected)/               Verified session and shared application shell
+      (common)/                Dashboard redirect, profile, security, unauthorized
+      superadmin/              Company, admins, roles, menus, dashboard
+      admin/                   Employees, departments, attendance, dashboard
+      employee/                Personal dashboard, attendance, team
+    api/                       Same-origin backend endpoints
+  features/                    Business code grouped by domain
+    auth/                      Login/OTP components, services, queries, types
+    employees/                 Directory/form components, services, queries, types
+    company/                   Company service and types
+    departments/               Department service and types
+    roles/                     Role/permission service and types
+    menus/                     Menu service and types
+  components/                  Reusable UI, layout, role gate, tables, charts
+  context/auth-context.tsx      Session context and navigation lifecycle
+  providers/query-provider.tsx React Query provider
+  hooks/                       Shared hooks (debounce, role guard)
+  lib/
+    api/                       Browser client, server backend client, endpoints
+    auth/                      Server DAL, API guard, cookies, responses, RBAC
+    query/                     QueryClient factory and global defaults
+    utils/                     Formatting and validation helpers
+  config/                      Navigation, role policy, server environment
+  styles/                      Shared design tokens
+  proxy.ts                     Fast unauthenticated redirect
+tests/                         Authorization, auth lifecycle, Query cache and API tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The `@/` alias resolves to [src](src). Route groups in parentheses do not change URLs. For example, `(protected)/(common)/profile` remains `/profile`. Existing `/superadmin`, `/admin`, and `/employee` URLs are preserved; their index routes redirect to their dashboards.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Access policy
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Area | Allowed roles |
+| --- | --- |
+| `/superadmin/*` | Superadmin |
+| `/admin/*` | Admin and superadmin |
+| `/employee/*` | All EMS roles |
+| Common authenticated pages | All EMS roles |
 
-## Learn More
+EMS roles are `super_admin`, `admin`, `pharmacist`, `doctor`, `delivery_partner`, and `staff`. Backend aliases `SA` and `AD` are supported. Customer and unknown roles are rejected. Change this policy in [roles.ts](src/config/roles.ts).
 
-To learn more about Next.js, take a look at the following resources:
+[proxy.ts](src/proxy.ts) only checks whether a cookie exists. [dal.ts](src/lib/auth/dal.ts) verifies the current account and role with the backend `/api/v1/auth/me`. Server layouts use `RoleGate`, and protected API handlers use [authorizeApi](src/lib/auth/api-guard.ts) to return JSON 401/403 responses. The backend must also enforce authorization and record-level permissions. Layouts and client context alone are not security boundaries; call the DAL in every new sensitive server data read or action.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Session reads stay under Suspense because this project enables Next.js Cache Components. Server utilities are marked `server-only`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Auth context and queries
 
-## Deploy on Vercel
+[AuthProvider](src/context/auth-context.tsx) wraps both authentication and protected layouts. Protected pages start with a server-verified user. Use `useAuth()` in client components for `user`, `role`, `isAuthenticated`, `isLoading`, `isSubmitting`, `error`, `canAccess`, `login`, `verifyOtp`, `logout`, and `refreshUser`. There is no client-side role setter.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The current user is held in the Query cache and revalidated on mounting, focus, reconnect, and every minute. A rejected session returns to login; a changed identity or role reloads the server-authorized shell. Transient session-request errors are available through `error`. Password/OTP completion fetches the verified user. Successful sign-out cancels requests, clears the Query cache, and performs a full navigation to discard cached pages.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Access/refresh tokens returned by the backend are stored in HttpOnly cookies and removed from the JSON response. The access cookie lasts 15 minutes. Refresh cookies are stored when supplied by the backend; `/api/auth/refresh` supports explicit refresh, but automatic renewal is not configured. The current backend login/OTP controllers return only the access token, so refresh and backend session revocation require a backend contract change. Local logout still clears the frontend cookies. Expired sessions require sign-in.
+
+[QueryProvider](src/providers/query-provider.tsx) uses the [QueryClient factory](src/lib/query/client.ts): each server call gets a fresh client, and browser renders reuse a stable client, including during initial suspension. Defaults are a 30-second stale time, one retry for transient query failures, no retries for HTTP 4xx, and no mutation retries. Caches are memory-only. [Employee hooks](src/features/employees/queries/use-employees.ts) scope reads by user and role, pass cancellation signals, and invalidate employee data after create/update. The employee directory uses these hooks and handles loading, empty, and error states.
+
+[Auth query options](src/features/auth/queries/auth-options.ts) own session reads and login/OTP/logout mutations. [Auth hooks](src/features/auth/queries/use-auth.ts) bind those options to React. The context exposes them to UI and handles navigation. Successful sign-in cancels old reads, removes previous feature data, and updates the existing session query so mounted observers receive the new user.
+
+## Adding a feature
+
+Use [employees](src/features/employees) as the reference:
+
+1. Define domain/request/response types in the feature's `types.ts`.
+2. Add service methods under that feature's `services/`, using the shared [apiClient](src/lib/api/client.ts). Keep React and navigation out of services.
+3. Add Query hooks under `queries/`. Include user identity, permissions, and any filters in query keys; pass the query's abort signal to reads and invalidate affected keys after writes.
+4. Build feature UI in `components/`. Move a component into shared [components](src/components) only when it is useful across domains.
+5. Compose the feature UI from a route page. Reuse the same feature for admin/superadmin views and enforce access in the server layout and every sensitive API/action.
+6. Add focused tests for data transformations, permissions, or mutation/cache behavior.
+
+Use explicit imports such as `@/features/employees/queries/use-employees`; avoid global feature barrels that mix client code with server-only exports. Features must not import route files. Keep browser services on same-origin `/api` endpoints, and import [server backend utilities](src/lib/api/backend.ts) only from server code. Backend URL configuration lives in [env.server.ts](src/config/env.server.ts), backend endpoint paths in [endpoints.ts](src/lib/api/endpoints.ts), and UI navigation in [navigation.ts](src/config/navigation.ts).
+
+## Existing unfinished features
+
+Company, department, and role API routes retain their existing 501 responses because backend routes are not connected here. Their services are scaffolding. Attendance, team, admin-management, employee creation/detail, and several settings screens remain placeholders; this restructuring does not implement those backend workflows. The employee list and existing password/OTP flows require a running compatible backend.
+
+## Checks
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm test`
+- `npm run build`
+
+Tests cover the role matrix, API 401/403 behavior, HttpOnly token responses, stale-cookie login routing, API request cancellation/error status, server cache isolation, browser client reuse, retry policy, and sign-in/OTP/sign-out cache lifecycle. Real sign-in and employee integration checks require the backend and test accounts.
