@@ -17,12 +17,42 @@ const paths: Record<string, ReactNode> = {
   CalendarDays: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18M8 15h2M14 15h2" /></>,
   Stethoscope: <><path d="M3 3v5a5 5 0 0 0 10 0V3M2 3h3M11 3h3M8 13v3a5 5 0 0 0 10 0v-2" /><circle cx="18" cy="11" r="3" /></>,
   ClipboardList: <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 3h6v4H9zM9 11h6M9 15h6" /></>,
+  Menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+  UserPlus: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 21v-2a6.5 6.5 0 0 1 13 0v2M19 8v6M16 11h6" /></>,
+  UserCheck: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 21v-2a6.5 6.5 0 0 1 11-4.5M16 17l2 2 4-4" /></>,
+  Bike: <><circle cx="6" cy="17" r="3.5" /><circle cx="18" cy="17" r="3.5" /><path d="m6 17 3-7h6l3 7M9 10 7.5 7H5M14 10l-2 7" /></>,
+  MapPin: <><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>,
+  TriangleAlert: <path d="M10.3 4 2.6 17.5a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01" />,
+  ChevronRight: <path d="m9 6 6 6-6 6" />,
+  Download: <path d="M12 3v12M7 10l5 5 5-5M4 21h16" />,
+  ChevronDown: <path d="m6 9 6 6 6-6" />,
+  Check: <path d="m5 12 5 5L20 7" />,
+  LogOut: <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
+  Moon: <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />,
+  Sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></>,
+  Palette: <><circle cx="13.5" cy="6.5" r=".6" /><circle cx="17.5" cy="10.5" r=".6" /><circle cx="8.5" cy="7.5" r=".6" /><circle cx="6.5" cy="12.5" r=".6" /><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.7-1.7H16c3 0 5.5-2.5 5.5-5.5C21.5 6 17.5 2 12 2z" /></>,
 };
 
-export function MenuIcon({ name }: { name?: string }) {
+/** Loose names the backend may send (lowercase, kebab-case, synonyms) mapped to icon keys. */
+const aliases: Record<string, string> = {
+  user: "UserRound",
+  profile: "UserRound",
+  shield: "ShieldCheck",
+  security: "ShieldCheck",
+  signout: "LogOut",
+};
+
+const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+const lookup = new Map<string, string>([
+  ...Object.entries(aliases),
+  ...Object.keys(paths).map((key): [string, string] => [normalize(key), key]),
+]);
+
+export function MenuIcon({ name, size = 18 }: { name?: string; size?: number }) {
+  const key = name ? lookup.get(normalize(name)) : undefined;
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
-      {name && Object.hasOwn(paths, name) ? paths[name] : <path d="M3 7h7l2-3h9v17H3z" />}
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+      {key ? paths[key] : <path d="M3 7h7l2-3h9v17H3z" />}
     </svg>
   );
 }

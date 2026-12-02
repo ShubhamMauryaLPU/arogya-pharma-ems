@@ -71,6 +71,26 @@ describe("private menu tree", () => {
     expect(menuContainsPath(group, "/admin/orders-other")).toBe(false);
   });
 
+  it("keeps command-only topbar items (theme, sign out) and their actions", () => {
+    const input = [
+      menu("profile", { position: "topbar", url: "/profile", sequence: 1 }),
+      menu("appearance", { position: "topbar", action: "openAppearance", sequence: 3, children: [
+        menu("light", { position: "topbar", action: "setLightTheme", level: 1, sequence: 2 }),
+        menu("dark", { position: "topbar", action: "setDarkTheme", level: 1, sequence: 1 }),
+      ] }),
+      menu("signout", { position: "topbar", action: " logout ", sequence: 4 }),
+    ];
+    const result = filterPrivateMenuTree(input, "super_admin", "topbar");
+    expect(result.map(item => item._id)).toEqual(["profile", "appearance", "signout"]);
+    expect(result[1].action).toBe("openAppearance");
+    expect(result[1].children.map(item => [item._id, item.action])).toEqual([["dark", "setDarkTheme"], ["light", "setLightTheme"]]);
+    expect(result[2].action).toBe("logout");
+  });
+
+  it("ignores actions on sidebar items", () => {
+    expect(filterPrivateMenuTree([menu("sidebar-action", { action: "logout" })], "admin", "sidebar")).toEqual([]);
+  });
+
   it("handles unknown roles and malformed responses without granting access", () => {
     expect(filterPrivateMenuTree(mixedMenus, "customer")).toEqual([]);
     expect(filterPrivateMenuTree(mixedMenus, null)).toEqual([]);

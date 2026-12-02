@@ -1,14 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/context/auth-context";
 import { isValidOtpCode } from "@/lib/utils/validators";
 
 export function OtpForm({ challengeId }: { challengeId?: string }) {
-  const router = useRouter();
   const { verifyOtp } = useAuth();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +26,7 @@ export function OtpForm({ challengeId }: { challengeId?: string }) {
     setLoading(true);
     try {
       await verifyOtp(challengeId, code.trim());
-      router.replace("/dashboard");
+      window.location.href = "/dashboard";
     } catch (err) {
       setError(err instanceof Error ? err.message : "OTP verification failed");
     } finally {

@@ -55,7 +55,7 @@ export function LoginForm({ onOtpRequired }: { onOtpRequired?: (challengeId: str
         continueWithOtp(res.challengeId);
         return;
       }
-      router.replace("/dashboard");
+      window.location.href = "/dashboard";
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {

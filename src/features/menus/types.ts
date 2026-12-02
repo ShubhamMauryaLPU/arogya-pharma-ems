@@ -7,6 +7,8 @@ export interface MenuTreeNode {
   label: string;
   icon?: string;
   url?: string;
+  /** Client-side command key (topbar only), e.g. "setDarkTheme" or "logout". */
+  action?: string;
   position: MenuPosition;
   visibility: "public" | "private";
   userType: UserType | null;

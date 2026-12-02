@@ -1,26 +1,39 @@
 import { StatsCard } from "@/components/charts/stats-card";
-import { Card } from "@/components/ui/card";
+import { AttendanceCard } from "@/features/dashboard/components/attendance-card";
+import { AttentionCard } from "@/features/dashboard/components/attention-card";
+import { DashboardGreeting } from "@/features/dashboard/components/dashboard-greeting";
+import { DeliveryPulseCard } from "@/features/dashboard/components/delivery-pulse-card";
+import { EmployeeRosterCard } from "@/features/dashboard/components/employee-roster-card";
+import { ZoneCoverageCard } from "@/features/dashboard/components/zone-coverage-card";
+import { DASHBOARD_STATS } from "@/features/dashboard/data";
 
 export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Admin Dashboard</h1>
-        <p className="text-sm text-zinc-500">
-          Shared workspace for Admin and Super Admin pharmacy and workforce operations.
-        </p>
+      <DashboardGreeting />
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {DASHBOARD_STATS.map((stat) => (
+          <StatsCard key={stat.label} {...stat} />
+        ))}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatsCard label="Total Employees" value="—" hint="GET /api/v1/emp" />
-        <StatsCard label="Active Staff" value="—" hint="status: active" />
-        <StatsCard label="Departments" value="—" hint="Department model" />
-        <StatsCard label="Pending Attendance" value="—" hint="ATTENDANCE_APPROVAL" />
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <DeliveryPulseCard />
+        </div>
+        <AttendanceCard />
       </div>
-      <Card title="Workforce Operations">
-        <p className="text-sm text-zinc-500">
-          Recent onboarding, department assignments, and attendance approvals appear here.
-        </p>
-      </Card>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <EmployeeRosterCard />
+        </div>
+        <div className="space-y-6">
+          <ZoneCoverageCard />
+          <AttentionCard />
+        </div>
+      </div>
     </div>
   );
 }

@@ -43,13 +43,16 @@ export function filterPrivateMenuTree(
 
     const children = filterPrivateMenuTree(menu.children, role, position, depth + 1);
     const url = allowedMenuUrl(menu.url, role);
-    if (!url && !children.length) return [];
+    // Topbar items may be commands (theme, sign out) rather than links.
+    const action = menu.position === "topbar" && typeof menu.action === "string" ? menu.action.trim() : "";
+    if (!url && !action && !children.length) return [];
 
     return [{
       _id: menu._id,
       label: menu.label.trim(),
       ...(typeof menu.icon === "string" ? { icon: menu.icon } : {}),
       ...(url ? { url } : {}),
+      ...(action ? { action } : {}),
       position: menu.position,
       visibility: "private",
       userType: "employee",

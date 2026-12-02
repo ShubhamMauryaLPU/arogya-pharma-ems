@@ -44,7 +44,7 @@ export function DataTable<T extends { _id: string }>({
             <tr
               key={row._id}
               onClick={() => onRowClick?.(row)}
-              className="cursor-pointer border-t border-zinc-200 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
+              className={`border-t border-zinc-200 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900 ${onRowClick ? "cursor-pointer" : ""}`}
             >
               {columns.map((col) => (
                 <td key={String(col.key)} className="px-4 py-3">
