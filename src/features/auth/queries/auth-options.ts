@@ -3,6 +3,11 @@ import { ApiError } from "@/lib/api/client";
 import { normalizeEmployeeRole } from "@/lib/auth/rbac";
 import { authService } from "@/features/auth/services/auth.service";
 import { USER_TYPE, type AuthUser } from "@/features/auth/types";
+import { prefetchPrivateMenus } from "@/features/menus/queries/private-menu-options";
+import {
+  clearPersistedPrivateMenus,
+  persistPrivateMenuCache,
+} from "@/features/menus/queries/menu-cache-persistence";
 
 export const authKeys = {
   all: ["auth"] as const,
@@ -44,22 +49,31 @@ function isValidEmployeeUser(user: AuthUser | null | undefined): user is AuthUse
   );
 }
 
-async function completeSignIn(client: QueryClient, candidateUser?: AuthUser) {
+async function completeSignIn(client: QueryClient, candidateUser?: AuthUser): Promise<AuthUser> {
   await client.cancelQueries();
   // Remove data belonging to the previous identity while keeping the active
   // session observer attached to its query.
   client.removeQueries({ predicate: (query) => query.queryKey[0] !== authKeys.all[0] });
+  clearPersistedPrivateMenus();
+
+  let signedInUser: AuthUser;
   if (candidateUser) {
     if (!isValidEmployeeUser(candidateUser)) {
       client.setQueryData(authKeys.session, null);
       throw new Error("This account does not have employee portal access.");
     }
     client.setQueryData(authKeys.session, candidateUser);
-    return;
+    signedInUser = candidateUser;
+  } else {
+    client.setQueryData(authKeys.session, null);
+    const user = await client.fetchQuery({ ...currentUserOptions(), staleTime: 0 });
+    if (!user) throw new Error("This account does not have employee portal access.");
+    signedInUser = user;
   }
-  client.setQueryData(authKeys.session, null);
-  const user = await client.fetchQuery({ ...currentUserOptions(), staleTime: 0 });
-  if (!user) throw new Error("This account does not have employee portal access.");
+
+  await prefetchPrivateMenus(client, signedInUser);
+  persistPrivateMenuCache(client);
+  return signedInUser;
 }
 
 export function loginOptions(client: QueryClient) {
@@ -68,10 +82,10 @@ export function loginOptions(client: QueryClient) {
       const result = await authService.login(identifier, password);
       if (result.nextStep === "otp") {
         if (!result.challengeId) throw new Error("Missing login challenge. Please start sign in again.");
-      } else {
-        await completeSignIn(client, result.user);
+        return result;
       }
-      return result;
+      const user = await completeSignIn(client, result.user);
+      return { ...result, user };
     },
   });
 }
@@ -80,7 +94,7 @@ export function verifyOtpOptions(client: QueryClient) {
   return mutationOptions({
     mutationFn: async ({ challengeId, code }: { challengeId: string; code: string }) => {
       await authService.verifyOtp(challengeId, code);
-      await completeSignIn(client);
+      return completeSignIn(client);
     },
   });
 }
@@ -91,6 +105,7 @@ export function logoutOptions(client: QueryClient) {
       await authService.logout();
       await client.cancelQueries();
       client.clear();
+      clearPersistedPrivateMenus();
     },
   });
 }

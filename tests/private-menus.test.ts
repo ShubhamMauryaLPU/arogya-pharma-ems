@@ -1,9 +1,22 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { makeQueryClient } from "@/lib/query/client";
 import { filterPrivateMenuTree, menuContainsPath } from "@/features/menus/private-navigation";
-import { menuKeys, privateMenuOptions } from "@/features/menus/queries/private-menu-options";
+import {
+  menuKeys,
+  PRIVATE_MENU_GC_TIME,
+  PRIVATE_MENU_STALE_TIME,
+  prefetchPrivateMenus,
+  privateMenuOptions,
+} from "@/features/menus/queries/private-menu-options";
+import {
+  clearPersistedPrivateMenus,
+  hydratePrivateMenuCache,
+  MENU_CACHE_STORAGE_KEY,
+  subscribePrivateMenuCache,
+} from "@/features/menus/queries/menu-cache-persistence";
 import { menuService } from "@/features/menus/services/menu.service";
+import type { AuthUser } from "@/features/auth/types";
 import type { MenuTreeNode } from "@/features/menus/types";
 
 vi.mock("server-only", () => ({}));
@@ -34,6 +47,7 @@ const mixedMenus = [
 ];
 
 beforeEach(() => vi.restoreAllMocks());
+afterEach(() => vi.unstubAllGlobals());
 
 describe("private menu tree", () => {
   it.each(["admin", "super_admin", "AD", "SA"])("uses the shared admin tree for %s", role => {
@@ -154,6 +168,22 @@ describe("authenticated menu endpoint", () => {
 });
 
 describe("private menu query cache", () => {
+  function createMemoryStorage() {
+    const map = new Map<string, string>();
+    return {
+      getItem: (key: string) => map.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        map.set(key, value);
+      },
+      removeItem: (key: string) => {
+        map.delete(key);
+      },
+      clear: () => {
+        map.clear();
+      },
+    };
+  }
+
   it("scopes menu caches by identity, role, and position and passes cancellation", async () => {
     const service = vi.spyOn(menuService, "getPrivateMenus").mockResolvedValue({ success: true, data: mixedMenus });
     const client = makeQueryClient();
@@ -168,5 +198,108 @@ describe("private menu query cache", () => {
       expect(menuKeys.private("admin-1", "admin", "topbar")).not.toEqual(menuKeys.private("admin-1", "admin"));
       expect(privateMenuOptions().enabled).toBe(false);
     } finally { client.clear(); }
+  });
+
+  it("configures a high stale time and avoids duplicate fetches while fresh", async () => {
+    const options = privateMenuOptions("admin-1", "admin");
+    expect(options.staleTime).toBe(PRIVATE_MENU_STALE_TIME);
+    expect(PRIVATE_MENU_STALE_TIME).toBeGreaterThanOrEqual(60 * 60_000);
+    expect(options.gcTime).toBe(PRIVATE_MENU_GC_TIME);
+    expect(PRIVATE_MENU_GC_TIME).toBeGreaterThanOrEqual(PRIVATE_MENU_STALE_TIME);
+    expect(options.refetchOnWindowFocus).toBe(false);
+    expect(options.refetchOnReconnect).toBe(false);
+
+    const service = vi.spyOn(menuService, "getPrivateMenus").mockResolvedValue({ success: true, data: mixedMenus });
+    const client = makeQueryClient();
+    try {
+      const user: AuthUser = {
+        id: "admin-1",
+        name: "Admin User",
+        email: "admin@example.com",
+        phone: null,
+        role: { name: "AD", label: "Admin" },
+        userType: "employee",
+        status: "active",
+        isEmailVerified: true,
+        isPhoneVerified: false,
+        requiresProfileCompletion: false,
+      };
+      await prefetchPrivateMenus(client, user);
+      expect(service).toHaveBeenCalledTimes(2);
+      expect(service).toHaveBeenCalledWith("sidebar", expect.any(AbortSignal));
+      expect(service).toHaveBeenCalledWith("topbar", expect.any(AbortSignal));
+
+      const cachedSidebar = await client.fetchQuery(privateMenuOptions("admin-1", "admin", "sidebar"));
+      const cachedTopbar = await client.fetchQuery(privateMenuOptions("admin-1", "admin", "topbar"));
+      expect(cachedSidebar.map(item => item._id)).toEqual(["admin-dashboard", "catalogue"]);
+      expect(cachedTopbar).toEqual([]);
+      expect(service).toHaveBeenCalledTimes(2);
+    } finally { client.clear(); }
+  });
+
+  it("persists and hydrates menu caches across reloads and clears on reset", async () => {
+    const sessionStorage = createMemoryStorage();
+    vi.stubGlobal("window", { sessionStorage });
+
+    const topbarMenus = [menu("profile", { position: "topbar", url: "/profile" })];
+    const service = vi.spyOn(menuService, "getPrivateMenus").mockImplementation(async (position) => ({
+      success: true,
+      data: position === "topbar" ? topbarMenus : mixedMenus,
+    }));
+
+    const firstClient = makeQueryClient();
+    const unsubscribe = subscribePrivateMenuCache(firstClient);
+    try {
+      await firstClient.fetchQuery(privateMenuOptions("admin-1", "admin", "sidebar"));
+      await firstClient.fetchQuery(privateMenuOptions("admin-1", "admin", "topbar"));
+      expect(sessionStorage.getItem(MENU_CACHE_STORAGE_KEY)).not.toBeNull();
+
+      const secondClient = makeQueryClient();
+      try {
+        hydratePrivateMenuCache(secondClient);
+        const restoredSidebar = await secondClient.fetchQuery(privateMenuOptions("admin-1", "admin", "sidebar"));
+        const restoredTopbar = await secondClient.fetchQuery(privateMenuOptions("admin-1", "admin", "topbar"));
+        expect(restoredSidebar.map(item => item._id)).toEqual(["admin-dashboard", "catalogue"]);
+        expect(restoredTopbar.map(item => item._id)).toEqual(["profile"]);
+        expect(service).toHaveBeenCalledTimes(2);
+      } finally { secondClient.clear(); }
+
+      firstClient.clear();
+      expect(sessionStorage.getItem(MENU_CACHE_STORAGE_KEY)).toBeNull();
+    } finally {
+      unsubscribe();
+      clearPersistedPrivateMenus();
+      firstClient.clear();
+    }
+  });
+
+  it("discards expired or malformed persisted menu cache entries", () => {
+    const sessionStorage = createMemoryStorage();
+    vi.stubGlobal("window", { sessionStorage });
+
+    sessionStorage.setItem(MENU_CACHE_STORAGE_KEY, "{broken-json");
+    const client = makeQueryClient();
+    try {
+      hydratePrivateMenuCache(client);
+      expect(sessionStorage.getItem(MENU_CACHE_STORAGE_KEY)).toBeNull();
+
+      sessionStorage.setItem(MENU_CACHE_STORAGE_KEY, JSON.stringify({
+        version: 1,
+        state: {
+          mutations: [],
+          queries: [{
+            queryKey: menuKeys.private("admin-1", "admin", "sidebar"),
+            queryHash: JSON.stringify(menuKeys.private("admin-1", "admin", "sidebar")),
+            state: { status: "success", data: mixedMenus, dataUpdatedAt: Date.now() - PRIVATE_MENU_GC_TIME - 1000 },
+          }],
+        },
+      }));
+      hydratePrivateMenuCache(client);
+      expect(client.getQueryData(menuKeys.private("admin-1", "admin", "sidebar"))).toBeUndefined();
+      expect(sessionStorage.getItem(MENU_CACHE_STORAGE_KEY)).toBeNull();
+    } finally {
+      clearPersistedPrivateMenus();
+      client.clear();
+    }
   });
 });

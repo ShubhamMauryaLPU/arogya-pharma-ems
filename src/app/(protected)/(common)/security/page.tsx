@@ -1,9 +1,11 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { requireAuth } from "@/lib/auth/dal";
 
 async function SecuritySummary() {
+  await connection();
   const { user } = await requireAuth();
 
   return (
