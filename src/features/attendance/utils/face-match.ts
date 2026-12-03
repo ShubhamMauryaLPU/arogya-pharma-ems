@@ -1,4 +1,4 @@
-export const DEFAULT_FACE_MATCH_THRESHOLD = 0.65;
+export const DEFAULT_FACE_MATCH_THRESHOLD = 0.5;
 
 const SAMPLE_SIZE = 32;
 const PROFILE_PHOTO_STORAGE_PREFIX = "pharma-ems:profile-photo:";
@@ -169,7 +169,7 @@ export async function compareProfilePhoto(
       extractSampledPixels(capturedSrc),
     ]);
     const score = computeSimilarityFromPixels(refPixels, capPixels);
-    const matched = score >= threshold;
+    const matched = score > threshold;
     return {
       matched,
       score,

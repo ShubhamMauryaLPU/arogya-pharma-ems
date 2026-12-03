@@ -20,7 +20,6 @@ import {
   type FaceMatchResult,
 } from "@/features/attendance/utils/face-match";
 import {
-  formatDistance,
   getConfiguredCompanyCoordinates,
   isWithinAttendanceRadius,
   MAX_ATTENDANCE_DISTANCE_KM,
@@ -384,112 +383,87 @@ export function AttendancePunchModal({
             </div>
           )}
 
-          {/* Step 2: Camera & Profile Comparison */}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
-                  Live Camera
-                </span>
+          {/* Step 2: Camera & Match Percentage */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+                Live Camera
+              </span>
+              <div className="flex items-center gap-2">
+                {faceMatch && (
+                  <Badge tone={faceMatch.matched ? "success" : "danger"}>
+                    Match: {Math.round(faceMatch.score * 100)}%
+                  </Badge>
+                )}
                 {capturedImage && (
                   <Button type="button" variant="ghost" size="sm" onClick={handleRetake}>
                     Retake
                   </Button>
                 )}
               </div>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-zinc-200 bg-zinc-950 dark:border-zinc-800">
-                {!capturedImage ? (
-                  <>
-                    <video
-                      ref={videoRef}
-                      playsInline
-                      muted
-                      className="h-full w-full object-cover"
-                    />
-                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                      <div className="h-40 w-32 rounded-full border-2 border-dashed border-white/60" />
-                    </div>
-                  </>
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={capturedImage}
-                    alt="Captured attendance photo"
+            </div>
+            <div className="relative mx-auto aspect-[4/3] max-w-md overflow-hidden rounded-lg border border-zinc-200 bg-zinc-950 dark:border-zinc-800">
+              {!capturedImage ? (
+                <>
+                  <video
+                    ref={videoRef}
+                    playsInline
+                    muted
                     className="h-full w-full object-cover"
                   />
-                )}
-              </div>
-              {cameraError && (
-                <p className="text-xs text-red-600 dark:text-red-400">{cameraError}</p>
-              )}
-              {!capturedImage && (
-                <Button
-                  type="button"
-                  className="w-full"
-                  onClick={handleCapture}
-                  disabled={!cameraReady}
-                >
-                  {cameraReady ? "Capture Photo" : "Starting Camera..."}
-                </Button>
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <div className="h-40 w-32 rounded-full border-2 border-dashed border-white/60" />
+                  </div>
+                </>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={capturedImage}
+                  alt="Captured attendance photo"
+                  className="h-full w-full object-cover"
+                />
               )}
             </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
-                  Profile Picture Match
-                </span>
-                {faceMatch && (
-                  <Badge tone={faceMatch.matched ? "success" : "danger"}>
-                    {Math.round(faceMatch.score * 100)}%{" "}
-                    {faceMatch.matched ? "Matched" : "Mismatch"}
-                  </Badge>
-                )}
-              </div>
-              <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
-                {profilePhoto ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={profilePhoto}
-                    alt="Employee profile picture"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <p className="px-4 text-center text-xs text-zinc-500">
-                    No profile picture set yet
-                  </p>
-                )}
-              </div>
-              {isComparing && (
-                <p className="text-xs text-zinc-500">Comparing photo with profile picture...</p>
-              )}
-              {faceMatch && !faceMatch.matched && (
-                <p className="text-xs text-red-600 dark:text-red-400">
-                  {faceMatch.reason ?? "Photo did not match your profile picture."}
-                </p>
-              )}
-              {faceMatch?.matched && (
-                <p className="text-xs text-emerald-700 dark:text-emerald-400">
-                  Identity verified against profile picture.
-                </p>
-              )}
-            </div>
+            {cameraError && (
+              <p className="text-xs text-red-600 dark:text-red-400">{cameraError}</p>
+            )}
+            {!capturedImage && (
+              <Button
+                type="button"
+                className="w-full"
+                onClick={handleCapture}
+                disabled={!cameraReady}
+              >
+                {cameraReady ? "Capture Photo" : "Starting Camera..."}
+              </Button>
+            )}
+            {isComparing && (
+              <p className="text-xs text-zinc-500">Checking photo match percentage...</p>
+            )}
+            {faceMatch && !faceMatch.matched && (
+              <p className="text-xs text-red-600 dark:text-red-400">
+                {faceMatch.reason ?? "Match must be above 50%. Please retake your photo."}
+              </p>
+            )}
+            {faceMatch?.matched && (
+              <p className="text-xs text-emerald-700 dark:text-emerald-400">
+                Photo match is {Math.round(faceMatch.score * 100)}% (above 50% required).
+              </p>
+            )}
           </div>
 
-          {/* Step 3: Location & 1 km Distance Check */}
+          {/* Step 3: Location & Distance in Meters */}
           <div className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-medium">Location Verification (Max 1 km)</h3>
+                <h3 className="text-sm font-medium">Location Check (Max 1000 m)</h3>
                 <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                  {locationState.status === "loading" && "Fetching current GPS coordinates..."}
+                  {locationState.status === "loading" && "Fetching current location..."}
                   {locationState.status === "idle" && "Waiting for location..."}
                   {locationState.status === "ready" &&
-                    `Current: ${locationState.geo.lat.toFixed(5)}, ${locationState.geo.lng.toFixed(5)}${
-                      locationState.accuracyMetres !== null
-                        ? ` (±${locationState.accuracyMetres} m)`
-                        : ""
-                    }`}
+                    (distanceCheck
+                      ? `${distanceCheck.distanceMetres} m away`
+                      : "Current location captured")}
                   {locationState.status === "error" && locationState.message}
                 </p>
               </div>
@@ -500,28 +474,26 @@ export function AttendancePunchModal({
                 onClick={fetchLocation}
                 disabled={locationState.status === "loading"}
               >
-                Refresh GPS
+                Refresh Location
               </Button>
             </div>
 
             {locationState.status === "ready" && distanceCheck && (
               <div className="mt-3 flex items-center justify-between gap-3 rounded-md bg-zinc-50 px-3 py-2 text-xs dark:bg-zinc-900">
                 <span>
-                  Distance from company:{" "}
-                  <strong>{formatDistance(distanceCheck.distanceMetres)}</strong>
+                  Location away: <strong>{distanceCheck.distanceMetres} m</strong>
                 </span>
                 <Badge tone={distanceCheck.withinRadius ? "success" : "danger"}>
                   {distanceCheck.withinRadius
-                    ? "Within 1 km limit"
-                    : "Farther than 1 km"}
+                    ? "Within 1000 m limit"
+                    : "More than 1000 m away"}
                 </Badge>
               </div>
             )}
 
             {locationState.status === "ready" && !distanceCheck && (
               <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-                GPS coordinates captured. Company 1 km radius will be verified by the server
-                when you submit.
+                Location captured. Distance in meters will be verified when you mark attendance.
               </p>
             )}
           </div>

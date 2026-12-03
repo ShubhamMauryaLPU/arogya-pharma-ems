@@ -58,7 +58,8 @@ describe("attendance face-match pixel similarity", () => {
     ]);
     const score = computeSimilarityFromPixels(pixels, pixels);
     expect(score).toBeCloseTo(1, 5);
-    expect(score).toBeGreaterThanOrEqual(DEFAULT_FACE_MATCH_THRESHOLD);
+    expect(score).toBeGreaterThan(DEFAULT_FACE_MATCH_THRESHOLD);
+    expect(DEFAULT_FACE_MATCH_THRESHOLD).toBe(0.5);
   });
 
   it("scores inverted images below threshold", () => {

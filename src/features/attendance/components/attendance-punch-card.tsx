@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AttendancePunchModal } from "@/features/attendance/components/attendance-punch-modal";
 import { useTodayAttendance } from "@/features/attendance/queries/use-attendance";
-import { formatDistance } from "@/features/attendance/utils/geo";
 import { useCompany } from "@/features/company/queries/use-company";
 import { PUNCH_TYPE } from "@/features/employees/types";
 
@@ -119,9 +118,6 @@ export function AttendancePunchCard({ showHistory = false }: { showHistory?: boo
                         >
                           {punch.type === PUNCH_TYPE.CHECK_IN ? "Punch In" : "Punch Out"}
                         </Badge>
-                        <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                          {punch.location ?? "Company"}
-                        </span>
                       </div>
                       <span className="font-mono text-xs">{formatTime(punch.time)}</span>
                     </li>
@@ -140,7 +136,7 @@ export function AttendancePunchCard({ showHistory = false }: { showHistory?: boo
           onClose={() => setModalOpen(false)}
           onSuccess={(distanceMetres) => {
             setLastMarkedMessage(
-              `${nextPunchType === PUNCH_TYPE.CHECK_IN ? "Punched in" : "Punched out"} successfully (${formatDistance(distanceMetres)} from company).`,
+              `${nextPunchType === PUNCH_TYPE.CHECK_IN ? "Punched in" : "Punched out"} successfully (${distanceMetres} m away).`,
             );
           }}
         />
