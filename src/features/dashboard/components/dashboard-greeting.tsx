@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { WorkspaceLink } from "@/components/auth/workspace-link";
 import { PageHeader } from "@/components/layout/page-header";
 import { buttonStyles } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
@@ -22,7 +22,7 @@ const dateFormat = new Intl.DateTimeFormat("en-IN", {
 });
 
 export function DashboardGreeting() {
-  const { user } = useAuth();
+  const { user, canAccess } = useAuth();
   const now = useNow();
   const firstName = user?.name?.split(" ")[0];
   const greeting = now ? greetingFor(now.getHours()) : "Welcome back";
@@ -32,12 +32,12 @@ export function DashboardGreeting() {
       eyebrow={now ? `${dateFormat.format(now)}  ·  ${DASHBOARD_REGION}` : DASHBOARD_REGION}
       title={firstName ? `${greeting}, ${firstName}` : greeting}
       description="Here's your workforce and delivery operations at a glance."
-      action={
-        <Link href="/admin/employees/add" className={buttonStyles({ variant: "accent", size: "sm", className: "min-h-10 gap-2 rounded-lg" })}>
+      action={canAccess("admin") ? (
+        <WorkspaceLink href="/employees/add" className={buttonStyles({ variant: "accent", size: "sm", className: "min-h-10 gap-2 rounded-lg" })}>
           <MenuIcon name="UserPlus" size={16} />
           Add employee
-        </Link>
-      }
+        </WorkspaceLink>
+      ) : undefined}
     />
   );
 }

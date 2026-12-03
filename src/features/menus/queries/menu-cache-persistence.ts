@@ -3,8 +3,8 @@ import { filterPrivateMenuTree } from "../private-navigation";
 import { menuKeys, PRIVATE_MENU_GC_TIME } from "./private-menu-options";
 import type { MenuPosition } from "../types";
 
-export const MENU_CACHE_STORAGE_KEY = "arogya_ems_private_menus_v1";
-const CACHE_VERSION = 1;
+export const MENU_CACHE_STORAGE_KEY = "arogya_ems_private_menus_v2";
+const CACHE_VERSION = 2;
 
 interface PersistedMenuPayload {
   version: number;
@@ -23,14 +23,15 @@ function getStorage(): Storage | null {
 function isPrivateMenuKey(queryKey: unknown): queryKey is ReturnType<typeof menuKeys.private> {
   return (
     Array.isArray(queryKey) &&
-    queryKey.length === 5 &&
+    queryKey.length === 6 &&
     queryKey[0] === menuKeys.all[0] &&
     queryKey[1] === menuKeys.privateAll[1] &&
     typeof queryKey[2] === "string" &&
     queryKey[2].length > 0 &&
     typeof queryKey[3] === "string" &&
     queryKey[3].length > 0 &&
-    (queryKey[4] === "sidebar" || queryKey[4] === "topbar")
+    (queryKey[4] === "sidebar" || queryKey[4] === "topbar") &&
+    (queryKey[5] === null || typeof queryKey[5] === "string")
   );
 }
 
@@ -64,6 +65,7 @@ export function clearPersistedPrivateMenus() {
   if (!storage) return;
   try {
     storage.removeItem(MENU_CACHE_STORAGE_KEY);
+    storage.removeItem("arogya_ems_private_menus_v1");
   } catch {
     // Ignore storage access errors.
   }
@@ -75,6 +77,7 @@ export function hydratePrivateMenuCache(client: QueryClient) {
   if (!storage) return;
 
   try {
+    storage.removeItem("arogya_ems_private_menus_v1");
     const raw = storage.getItem(MENU_CACHE_STORAGE_KEY);
     if (!raw) return;
 

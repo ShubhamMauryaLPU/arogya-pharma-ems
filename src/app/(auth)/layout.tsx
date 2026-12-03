@@ -5,10 +5,21 @@ import { PublicShell } from "@/components/public/public-shell";
 import { AuthProvider } from "@/context/auth-context";
 import { getVerifiedSession } from "@/lib/auth/dal";
 import { getRoleHomePath } from "@/lib/auth/rbac";
+import { SessionRefreshRequiredError, SessionUnavailableError } from "@/lib/auth/session-errors";
+import { SessionUnavailable } from "@/components/auth/session-unavailable";
 
 async function GuestOnly({ children }: { children: ReactNode }) {
-  const session = await getVerifiedSession();
-  if (session) redirect(getRoleHomePath(session.role));
+  let session;
+  let renew = false;
+  try {
+    session = await getVerifiedSession();
+  } catch (error) {
+    if (error instanceof SessionUnavailableError) return <SessionUnavailable />;
+    if (error instanceof SessionRefreshRequiredError) renew = true;
+    else throw error;
+  }
+  if (renew) redirect("/session/renew");
+  if (session) redirect(getRoleHomePath(session.user.role));
   return <AuthProvider>{children}</AuthProvider>;
 }
 

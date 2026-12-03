@@ -26,7 +26,7 @@ const user: AuthUser = {
 const sidebarMenu: MenuTreeNode = {
   _id: "admin-dashboard",
   label: "Dashboard",
-  url: "/admin/dashboard",
+  url: "/dashboard",
   position: "sidebar",
   visibility: "private",
   userType: "employee",

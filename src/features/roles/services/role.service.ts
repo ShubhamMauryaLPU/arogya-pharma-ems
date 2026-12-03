@@ -1,7 +1,7 @@
 import { apiClient } from "@/lib/api/client";
 import type { Role } from "@/features/roles/types";
 
-/** Role routes exist in newBackend/src/module/role and await app.ts mount. */
+/** Proxied through authenticated route handlers; backend role routes are mounted. */
 export const roleService = {
   list: () => apiClient<{ success: boolean; roles: Role[] }>("/api/roles"),
   create: (payload: Partial<Role>) =>

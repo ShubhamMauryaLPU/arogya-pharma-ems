@@ -58,7 +58,7 @@ export function LoginForm({ onOtpRequired }: { onOtpRequired?: (challengeId: str
       }
       // Full reload clears public LoginDrawer modal/scroll state and Next's router cache;
       // prefetched menus are restored immediately from sessionStorage.
-      window.location.href = getRoleHomePath(res.user?.role?.name);
+      window.location.href = getRoleHomePath(res.user?.role);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {

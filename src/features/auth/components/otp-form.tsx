@@ -27,7 +27,7 @@ export function OtpForm({ challengeId }: { challengeId?: string }) {
     setLoading(true);
     try {
       const user = await verifyOtp(challengeId, code.trim());
-      window.location.href = getRoleHomePath(user.role?.name);
+      window.location.href = getRoleHomePath(user.role);
     } catch (err) {
       setError(err instanceof Error ? err.message : "OTP verification failed");
     } finally {

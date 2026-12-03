@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { WorkspaceLink } from "@/components/auth/workspace-link";
 import { useEmployees } from "@/features/employees/queries/use-employees";
 import { Button } from "@/components/ui/button";
 import { DataTable, type TableColumn } from "@/components/tables/data-table";
@@ -8,9 +8,9 @@ import type { Employee } from "@/features/employees/types";
 
 const columns: TableColumn<Employee>[] = [
   { key: "name", header: "Name", render: (_, employee) => (
-    <Link className="font-medium underline" href={`/admin/employees/${encodeURIComponent(employee._id)}`}>
+    <WorkspaceLink className="font-medium underline" href={`/employees/${encodeURIComponent(employee._id)}`}>
       {employee.name}
-    </Link>
+    </WorkspaceLink>
   ) },
   { key: "email", header: "Email" },
   { key: "role", header: "Role", render: (_, employee) =>

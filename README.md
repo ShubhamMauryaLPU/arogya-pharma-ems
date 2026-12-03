@@ -17,7 +17,8 @@ src/
     (protected)/               Verified session and shared application shell
       (common)/                Dashboard redirect, profile, security, unauthorized
       admin/                   Shared Admin/Super Admin workspace and menu destinations
-      employee/                Personal dashboard, attendance, team
+      employee/                Legacy personal page adapters
+      [...workspace]/          Database-configured workspace prefixes
     api/                       Same-origin backend endpoints
   features/                    Business code grouped by domain
     auth/                      Login/OTP components, services, queries, types
@@ -25,7 +26,8 @@ src/
     company/                   Company service and types
     departments/               Department service and types
     roles/                     Role/permission service and types
-    menus/                     Menu service and types
+    menus/                     Menu service, validation, cache, navigation
+    workspace/                 Shared page implementations and route authorization
   components/                  Reusable UI, layout, role gate, tables, charts
   context/auth-context.tsx      Session context and navigation lifecycle
   providers/query-provider.tsx React Query provider
@@ -41,7 +43,7 @@ src/
 tests/                         Authorization, auth lifecycle, Query cache and API tests
 ```
 
-The `@/` alias resolves to [src](src). Route groups in parentheses do not change URLs. For example, `(protected)/(common)/profile` remains `/profile`. Admin and Super Admin both use `/admin/dashboard` and the same protected admin folder. Legacy `/superadmin/*` URLs redirect to `/admin/*`.
+The `@/` alias resolves to [src](src). Route groups in parentheses do not change URLs. For example, `(protected)/(common)/profile` remains `/profile`. Menu URLs are fixed page paths (for example `/dashboard`). The current role's `menuBasePath` from `/api/v1/auth/me` supplies the prefix. Admin and Super Admin currently use `/admin`, but prefix values are not hardcoded to role names. Legacy `/admin`, `/employee`, `/profile`, `/security` and `/dashboard` routes redirect to the current canonical workspace when needed.
 
 ## Shared responsive layout
 
@@ -51,14 +53,14 @@ At widths of 1024px and above, the sidebar starts open and the header button col
 
 ## Access policy
 
-| Area | Allowed roles |
+| Capability | Access |
 | --- | --- |
-| `/superadmin/*` | Redirects to the shared protected `/admin/*` workspace |
-| `/admin/*` | Admin and superadmin |
-| `/employee/*` | All EMS roles |
-| Common authenticated pages | All EMS roles |
+| Workspace routing and assigned menus | Any backend-verified employee role, including administrator-created names |
+| Company, employee, department, role and menu management pages/APIs | Admin and Super Admin only |
+| Profile, security, personal attendance and team pages | Authenticated employees |
+| Customer sessions | Rejected by the employee portal |
 
-EMS roles are `super_admin`, `admin`, `pharmacist`, `doctor`, `delivery_partner`, and `staff`. Backend aliases `SA` and `AD` are supported. Customer and unknown roles are rejected. Change this policy in [roles.ts](src/config/roles.ts).
+Backend aliases `SA` and `AD` are supported. Workspace prefixes never grant administrator privileges. [WorkspacePage](src/features/workspace/workspace-page.tsx) verifies the current prefix and menu assignment for module pages, while administrative page and API guards still check the actual role. Change privileged role policy in [roles.ts](src/config/roles.ts).
 
 [proxy.ts](src/proxy.ts) only checks whether a cookie exists. [dal.ts](src/lib/auth/dal.ts) verifies the current account and role with the backend `/api/v1/auth/me`. Server layouts use `RoleGate`, and protected API handlers use [authorizeApi](src/lib/auth/api-guard.ts) to return JSON 401/403 responses. The backend must also enforce authorization and record-level permissions. Layouts and client context alone are not security boundaries; call the DAL in every new sensitive server data read or action.
 
@@ -66,21 +68,29 @@ Session reads stay under Suspense because this project enables Next.js Cache Com
 
 ## Authenticated navigation
 
-Admin and Super Admin share the backend-driven sidebar in the protected [admin folder](src/app/(protected)/admin). The browser requests `GET /api/menus?position=sidebar`; this route verifies the employee session and calls `GET /api/v1/menu?format=tree&position=sidebar` with the server-held bearer token. It returns only private employee menus for the verified role, preserving sequence and nested children. Both administrator roles select the `/admin` branches from the mixed-role backend response. Private menus are never requested by the public layout.
+All employee roles use the backend-driven sidebar and topbar. `GET /api/menus?position=sidebar` verifies the session and calls `GET /api/v1/menu?format=tree&position=sidebar` using the server-held token. The backend already filters active private menus by the current role's assigned IDs and employee user type. The frontend validates menu structure and local URLs without pruning by old role-specific prefixes.
 
-[Menu queries](src/features/menus/queries/private-menu-options.ts) scope the browser cache by employee ID, role, and position, support request cancellation, and display loading, empty, and retry states. The existing employee portal navigation remains in place for other employee roles. Menu visibility does not replace server authorization on pages or API operations.
+Cached menus retain fixed page paths. [usePrivateMenus](src/features/menus/queries/use-private-menus.ts) adds `user.role.menuBasePath` only for rendering, so sidebar, topbar and active-state matching use the same resolved URLs. `null` and `/` prefixes use root paths; nested prefixes such as `/operations/warehouse` are supported. The version-2 session cache includes employee ID, role, position and prefix; old role-prefixed caches are discarded.
 
-The supplied admin menu destinations resolve to protected pages. Existing company, administrator, role, and menu pages now live under `/admin`. [Module pages](src/app/(protected)/admin/[module]/page.tsx) cover the new catalogue, stock, order, delivery, finance, reporting, settings, and support destinations with explicit placeholders until their management tools are implemented. Employee listing and profile views retain their existing behavior.
+[WorkspaceLink](src/components/auth/workspace-link.tsx) is the link primitive for fixed page suffixes in feature components. The [catch-all page](src/app/(protected)/[...workspace]/page.tsx) reuses existing page implementations from [workspace/pages](src/features/workspace/pages). Legacy routes are adapters to the same renderer. Unassigned module routes are rejected; sensitive APIs independently authorize operations. Existing unfinished management modules remain clearly labeled placeholders.
+
+The roles list and creation form now use the mounted `/api/v1/role` endpoint through administrator-only `/api/roles` handlers. Role creation supports `menuBasePath`, `loginEnabled` and menu ID selection, including ancestor menus. The form does not add action permissions. Assign a Dashboard menu explicitly if it should be the new role's home page.
 
 ## Auth context and queries
 
 [AuthProvider](src/context/auth-context.tsx) wraps both authentication and protected layouts. Protected pages start with a server-verified user. Use `useAuth()` in client components for `user`, `role`, `isAuthenticated`, `isLoading`, `isSubmitting`, `error`, `canAccess`, `login`, `verifyOtp`, `logout`, and `refreshUser`. There is no client-side role setter.
 
-The current user is held in the Query cache and seeded from the server-verified `initialUser` on protected layouts without polling `/api/auth/me` on mount, focus, reconnect, or timers, and without querying `/api/auth/me` on guest auth pages. Explicit `refreshUser()` calls revalidate against `/api/auth/me` and return to login or reload if the session or role changed. Transient session-request errors are available through `error`. Password login stores the returned employee user directly (or fetches `/api/auth/me` when omitted, such as after OTP verification). Successful sign-out cancels requests, clears the Query cache, and performs a full navigation to discard cached pages.
+The current user is held in the Query cache and seeded from the server-verified `initialUser` on protected layouts without polling `/api/auth/me` on mount, focus, reconnect, or timers, and without querying `/api/auth/me` on guest auth pages. Explicit `refreshUser()` calls revalidate against `/api/auth/me` and return to login or reload if the session, role name, or workspace prefix changed. Transient session-request errors are available through `error`. Password login stores the returned employee user directly (or fetches `/api/auth/me` when omitted, such as after OTP verification). Successful sign-out cancels requests, clears the Query cache, and performs a full navigation to discard cached pages.
 
 The frontend `/api/auth/continue` and `/api/auth/login` handlers call the backend's employee-specific `/api/v1/auth/emp/continue` and `/api/v1/auth/emp/login` endpoints. These select the Employee schema directly, including when an email also belongs to a customer. They do not use the general customer/user login endpoints. The request bodies remain `{ identifier }` and `{ identifier, password }`, supporting employee email or ARG username. OTP verification uses the existing shared `/api/v1/auth/login/verify-otp` endpoint; session verification uses `/api/v1/auth/me`. The frontend rejects non-employee sessions.
 
-Access/refresh tokens returned by the backend are stored in HttpOnly cookies and removed from the JSON response. The access cookie lasts 15 minutes. Employee password login now supplies a refresh token, allowing the existing logout handler to revoke that backend session. The shared OTP controller currently returns only an access token, so OTP logout clears the frontend cookies without backend refresh-session revocation. `/api/auth/refresh` supports explicit refresh when a refresh cookie exists, but automatic renewal is not configured. Expired sessions require sign-in.
+Access/refresh tokens returned by the backend are stored in HttpOnly cookies and removed from browser-readable JSON. Cookie lifetimes follow each token's actual JWT `exp` value, so a 24-hour access token is not discarded after 15 minutes. Token decoding is used only for cookie expiry and renewal scheduling; the backend remains the authority for signature, account and role validation.
+
+Session checks distinguish invalid credentials (401/403) from network failures, malformed service responses and backend 5xx/429 errors. During an outage the protected shell displays a Retry state without clearing cookies or redirecting to login, and API authorization returns a retryable 503. The same cookies can be used after the backend recovers. Private content is not rendered unless backend verification succeeds.
+
+When a refresh cookie exists, expired/missing access cookies are routed through the standalone `/session/renew` page, which renews via a POST route handler and returns to a validated local URL. Protected browser API requests receiving 401 attempt one renewal and retry once; authentication operations and transient/mutation failures are never automatically replayed. In-tab refresh requests are coalesced, Web Locks serialize cross-tab refreshes when available, and the refresh handler coalesces simultaneous uses of the same token in its server process. Network/5xx refresh failures preserve cookies and show Retry; confirmed invalid/expired refresh credentials are cleared and require sign-in.
+
+Employee password login supplies a refresh token. The current shared OTP controller returns only an access token: those sessions still survive backend restarts, but require sign-in after their actual access token expires if no refresh token was supplied. No signing secrets or backend session records are modified by the frontend fix. Users with already-issued short-lived cookies may need to sign in once after deployment if no usable refresh cookie remains.
 
 [QueryProvider](src/providers/query-provider.tsx) uses the [QueryClient factory](src/lib/query/client.ts): each server call gets a fresh client, and browser renders reuse a stable client, including during initial suspension. Defaults are a 30-second stale time, one retry for transient query failures, no retries for HTTP 4xx, and no mutation retries. Caches are memory-only. [Employee hooks](src/features/employees/queries/use-employees.ts) scope reads by user and role, pass cancellation signals, and invalidate employee data after create/update. The employee directory uses these hooks and handles loading, empty, and error states.
 
@@ -101,7 +111,7 @@ Use explicit imports such as `@/features/employees/queries/use-employees`; avoid
 
 ## Existing unfinished features
 
-Company, department, and role API routes retain their existing 501 responses because backend routes are not connected here. Their services are scaffolding. Attendance, team, admin-management, employee creation/detail, and the new admin module pages remain placeholders. The menu page displays assigned navigation; it does not yet provide a menu editor. The employee list and existing password/OTP flows require a running compatible backend.
+The department API remains a 501 scaffold. Company and role API routes are connected to their mounted backend endpoints. Personal attendance is implemented; team reporting, administrator management, employee creation/detail and many management modules retain their existing unfinished content. The menu page displays assigned navigation; it does not yet provide a menu editor. The employee list and existing password/OTP flows require a running compatible backend.
 
 ## Checks
 

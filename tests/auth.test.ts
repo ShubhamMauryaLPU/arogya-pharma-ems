@@ -20,7 +20,7 @@ describe("role policy", () => {
     ["delivery_partner", "delivery_partner", "/employee/dashboard"],
   ])("normalizes %s and chooses its home", (input, role, home) => {
     expect(normalizeEmployeeRole(input)).toBe(role);
-    expect(getRoleHomePath(input)).toBe(home);
+    expect(getRoleHomePath({ name: input, label: input, menuBasePath: home.replace("/dashboard", "") })).toBe(home);
   });
 
   it.each(["staff", "doctor", "pharmacist", "delivery_partner"])("limits %s to employee/common", (role) => {
@@ -30,10 +30,12 @@ describe("role policy", () => {
     expect(canAccessArea(role, "common")).toBe(true);
   });
 
-  it("preserves admin inheritance and rejects unknown/customer roles", () => {
+  it("preserves admin inheritance and allows custom employee roles without admin privileges", () => {
     expect(canAccessArea("admin", "superadmin")).toBe(false);
     expect(canAccessArea("super_admin", "admin")).toBe(true);
-    for (const role of [null, "customer", "CUS", "unknown"]) {
+    expect(canAccessArea("warehouse_manager", "common")).toBe(true);
+    expect(canAccessArea("warehouse_manager", "admin")).toBe(false);
+    for (const role of [null, "customer", "CUS"]) {
       expect(canAccessArea(role, "common")).toBe(false);
     }
   });

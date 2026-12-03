@@ -39,15 +39,6 @@ export const ALL_EMS_ROLES: readonly EmployeeRole[] = [
   USER_ROLE.STAFF,
 ];
 
-export const ROLE_HOME_ROUTES: Record<EmployeeRole, string> = {
-  [USER_ROLE.SUPER_ADMIN]: "/admin/dashboard",
-  [USER_ROLE.ADMIN]: "/admin/dashboard",
-  [USER_ROLE.PHARMACIST]: "/employee/dashboard",
-  [USER_ROLE.DOCTOR]: "/employee/dashboard",
-  [USER_ROLE.DELIVERY_PARTNER]: "/employee/dashboard",
-  [USER_ROLE.STAFF]: "/employee/dashboard",
-};
-
 export const AREA_ALLOWED_ROLES: Record<RoleArea, readonly EmployeeRole[]> = {
   superadmin: SUPERADMIN_ROLES,
   admin: ADMIN_ROLES,

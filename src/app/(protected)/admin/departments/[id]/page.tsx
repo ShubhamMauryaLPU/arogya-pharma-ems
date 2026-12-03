@@ -1,33 +1,9 @@
 import { Suspense } from "react";
-import { Card } from "@/components/ui/card";
-
-async function DepartmentDetailContent({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+import { WorkspacePage } from "@/features/workspace/workspace-page";
+async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-
-  return (
-    <Card title={`Department #${id}`}>
-      <p className="text-sm text-zinc-500">
-        Department staff roster and role mapping placeholder.
-      </p>
-    </Card>
-  );
+  return <WorkspacePage fixedPath={"/departments/" + encodeURIComponent(id)} legacyPath={"/admin/departments/" + encodeURIComponent(id)} />;
 }
-
-export default function AdminDepartmentDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Department Details</h1>
-      <Suspense fallback={<p className="text-sm text-zinc-500">Loading department...</p>}>
-        <DepartmentDetailContent params={params} />
-      </Suspense>
-    </div>
-  );
+export default function Page(props: { params: Promise<{ id: string }> }) {
+  return <Suspense fallback={<p>Loading workspace...</p>}><Content {...props} /></Suspense>;
 }

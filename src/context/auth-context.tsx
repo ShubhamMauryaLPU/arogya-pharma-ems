@@ -38,7 +38,8 @@ export function AuthProvider({ initialUser, children }: {
     const cached = client.getQueryData<AuthUser | null>(authKeys.session);
     if (
       cached?.id !== initialUser.id ||
-      cached?.role?.name !== initialUser.role?.name
+      cached?.role?.name !== initialUser.role?.name ||
+      cached?.role?.menuBasePath !== initialUser.role?.menuBasePath
     ) {
       client.setQueryData(authKeys.session, initialUser);
     }
@@ -75,7 +76,8 @@ export function AuthProvider({ initialUser, children }: {
             window.location.replace("/login");
           } else if (
             nextUser.id !== initialUser.id ||
-            nextUser.role.name !== initialUser.role.name
+            nextUser.role.name !== initialUser.role.name ||
+            nextUser.role.menuBasePath !== initialUser.role.menuBasePath
           ) {
             // Re-run server authorization and discard data when identity or permissions change.
             client.clear();

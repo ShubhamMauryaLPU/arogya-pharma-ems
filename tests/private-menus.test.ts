@@ -35,14 +35,10 @@ function menu(id: string, overrides: Partial<MenuTreeNode> = {}): MenuTreeNode {
 }
 
 const mixedMenus = [
-  menu("pharmacist", { url: "/pharmacist/dashboard", sequence: 1 }),
-  menu("doctor", { url: "/doctor/dashboard", sequence: 1 }),
-  menu("admin-dashboard", { url: "/admin/dashboard", sequence: 1 }),
-  menu("staff", { url: "/staff/dashboard", sequence: 1 }),
-  menu("delivery", { children: [menu("my-deliveries", { url: "/delivery/deliveries", level: 1 })] }),
+  menu("admin-dashboard", { url: "/dashboard", sequence: 1 }),
   menu("catalogue", { sequence: 2, children: [
-    menu("inventory", { url: "/admin/inventory", level: 1, sequence: 2 }),
-    menu("products", { url: "/admin/products", level: 1, sequence: 1 }),
+    menu("inventory", { url: "/inventory", level: 1, sequence: 2 }),
+    menu("products", { url: "/products", level: 1, sequence: 1 }),
   ] }),
 ];
 
@@ -60,8 +56,8 @@ describe("private menu tree", () => {
 
   it.each([
     ["pharmacist", "pharmacist"], ["doctor", "doctor"], ["staff", "staff"], ["delivery_partner", "delivery"],
-  ])("does not expose other employee workspaces to %s", (role, id) => {
-    expect(filterPrivateMenuTree(mixedMenus, role).map(item => item._id)).toEqual([id]);
+  ])("keeps backend-assigned shared menus for %s", (role) => {
+    expect(filterPrivateMenuTree(mixedMenus, role).map(item => item._id)).toEqual(["admin-dashboard", "catalogue"]);
   });
 
   it("rejects public/customer menus, other positions, empty groups, and unsafe destinations", () => {
@@ -70,19 +66,19 @@ describe("private menu tree", () => {
       menu("customer", { userType: "customer", url: "/admin/products" }),
       menu("topbar", { position: "topbar", url: "/admin/products" }),
       menu("empty"),
-      ...["javascript:alert(1)", "//example.com/admin", "/administrator/products", "/admin/../doctor/dashboard", "/admin\\products", "/admin/\nproducts"].map(url => menu(url, { url })),
+      ...["javascript:alert(1)", "//example.com/admin", "/admin/../doctor/dashboard", "/admin\\products", "/admin/\nproducts"].map(url => menu(url, { url })),
     ];
     expect(filterPrivateMenuTree(input, "admin", "sidebar")).toEqual([]);
   });
 
-  it("prunes mixed children and retains allowed grouping menus without URLs", () => {
+  it("keeps assigned grouping menus without inferring grants from URL prefixes", () => {
     const [group] = filterPrivateMenuTree([menu("group", { children: [
-      menu("admin", { url: "/admin/orders" }), menu("doctor", { url: "/doctor/patients" }),
+      menu("admin", { url: "/orders" }), menu("doctor", { url: "/patients" }),
     ] })], "admin");
     expect(group.url).toBeUndefined();
-    expect(group.children.map(child => child._id)).toEqual(["admin"]);
-    expect(menuContainsPath(group, "/admin/orders/order-1")).toBe(true);
-    expect(menuContainsPath(group, "/admin/orders-other")).toBe(false);
+    expect(group.children.map(child => child._id)).toEqual(["admin", "doctor"]);
+    expect(menuContainsPath(group, "/orders/order-1")).toBe(true);
+    expect(menuContainsPath(group, "/orders-other")).toBe(false);
   });
 
   it("keeps command-only topbar items (theme, sign out) and their actions", () => {
@@ -191,7 +187,7 @@ describe("private menu query cache", () => {
       const admin = await client.fetchQuery(privateMenuOptions("admin-1", "admin"));
       const doctor = await client.fetchQuery(privateMenuOptions("doctor-1", "doctor"));
       expect(admin.map(item => item._id)).toEqual(["admin-dashboard", "catalogue"]);
-      expect(doctor.map(item => item._id)).toEqual(["doctor"]);
+      expect(doctor.map(item => item._id)).toEqual(["admin-dashboard", "catalogue"]);
       expect(service).toHaveBeenCalledWith("sidebar", expect.any(AbortSignal));
       expect(menuKeys.private("admin-1", "admin")).not.toEqual(menuKeys.private("admin-2", "admin"));
       expect(menuKeys.private("admin-1", "admin")).not.toEqual(menuKeys.private("admin-1", "super_admin"));
@@ -284,7 +280,7 @@ describe("private menu query cache", () => {
       expect(sessionStorage.getItem(MENU_CACHE_STORAGE_KEY)).toBeNull();
 
       sessionStorage.setItem(MENU_CACHE_STORAGE_KEY, JSON.stringify({
-        version: 1,
+        version: 2,
         state: {
           mutations: [],
           queries: [{

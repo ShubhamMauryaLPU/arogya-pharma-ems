@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { WorkspaceLink } from "@/components/auth/workspace-link";
 import { Card } from "@/components/ui/card";
 import { MenuIcon } from "@/features/menus/components/menu-icon";
 import { ATTENTION_ITEMS } from "../data";
@@ -17,7 +17,7 @@ export function AttentionCard() {
       <ul className="space-y-2">
         {ATTENTION_ITEMS.map((item) => (
           <li key={item.title}>
-            <Link
+            <WorkspaceLink
               href={item.href}
               className="flex items-center justify-between gap-3 rounded-lg border border-zinc-200 p-3 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-zinc-800 dark:hover:bg-zinc-900"
             >
@@ -29,7 +29,7 @@ export function AttentionCard() {
                 </span>
               </span>
               <span className="shrink-0 text-zinc-400"><MenuIcon name="ChevronRight" size={16} /></span>
-            </Link>
+            </WorkspaceLink>
           </li>
         ))}
       </ul>

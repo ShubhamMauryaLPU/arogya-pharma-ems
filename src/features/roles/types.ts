@@ -26,6 +26,7 @@ export interface Role {
   name: string;
   label: string;
   description?: string;
+  menuBasePath?: string | null;
   department?: string | null;
   loginEnabled: boolean;
   menus?: string[];

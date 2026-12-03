@@ -1,19 +1,23 @@
 import type { ReactNode } from "react";
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { AuthProvider } from "@/context/auth-context";
 import { AppShell } from "@/components/layout/app-shell";
-import { getVerifiedSession } from "@/lib/auth/dal";
+import { requireAuth } from "@/lib/auth/dal";
+import { SessionUnavailableError } from "@/lib/auth/session-errors";
+import { SessionUnavailable } from "@/components/auth/session-unavailable";
 
 export async function RoleShell({ children }: { children: ReactNode }) {
   await connection();
-  const session = await getVerifiedSession();
-  if (!session) {
-    redirect("/login");
+  let session;
+  try {
+    session = await requireAuth();
+  } catch (error) {
+    if (error instanceof SessionUnavailableError) return <SessionUnavailable />;
+    throw error;
   }
 
   return (
-    <AuthProvider key={`${session.user.id}:${session.role}`} initialUser={session.user}>
+    <AuthProvider key={`${session.user.id}:${session.role}:${session.user.role.menuBasePath ?? ""}`} initialUser={session.user}>
       <AppShell>{children}</AppShell>
     </AuthProvider>
   );

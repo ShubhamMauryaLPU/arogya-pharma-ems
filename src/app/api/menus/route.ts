@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await authorizeApi("superadmin");
+  const auth = await authorizeApi("admin");
   if (auth.response) return auth.response;
   const { accessToken } = auth.session;
 

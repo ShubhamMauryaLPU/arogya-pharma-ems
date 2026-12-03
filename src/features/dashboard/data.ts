@@ -61,6 +61,6 @@ export const ZONE_COVERAGE = [
 ] as const;
 
 export const ATTENTION_ITEMS = [
-  { title: "3 late check-ins", description: "Review attendance for the morning shift", href: "/admin/attendance" },
-  { title: "2 unassigned delivery zones", description: "Balance coverage before the lunch rush", href: "/admin/employees" },
+  { title: "3 late check-ins", description: "Review attendance for the morning shift", href: "/attendance" },
+  { title: "2 unassigned delivery zones", description: "Balance coverage before the lunch rush", href: "/employees" },
 ] as const;

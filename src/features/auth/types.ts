@@ -23,7 +23,8 @@ export const USER_ROLE = {
   STAFF: "staff",
 } as const;
 
-export type EmployeeRole = (typeof USER_ROLE)[keyof typeof USER_ROLE];
+// Role names are database-defined; only privileged role checks use constants.
+export type EmployeeRole = string;
 
 export type RoleArea = "superadmin" | "admin" | "employee" | "common";
 
@@ -31,6 +32,7 @@ export interface AuthUserRole {
   _id?: string;
   name: string;
   label: string;
+  menuBasePath?: string | null;
 }
 
 export interface AuthUserRelation {

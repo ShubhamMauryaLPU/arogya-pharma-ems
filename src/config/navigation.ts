@@ -8,9 +8,9 @@ export interface NavItem {
 }
 
 export const EMPLOYEE_NAV_ITEMS: readonly NavItem[] = [
-  { label: "My Workspace", href: "/employee/dashboard", area: "employee" },
-  { label: "My Attendance", href: "/employee/attendance", area: "employee" },
-  { label: "Team & Reporting", href: "/employee/team", area: "employee" },
+  { label: "My Workspace", href: "/dashboard", area: "employee" },
+  { label: "My Attendance", href: "/attendance", area: "employee" },
+  { label: "Team & Reporting", href: "/team", area: "employee" },
 ];
 
 export const COMMON_NAV_ITEMS: readonly NavItem[] = [

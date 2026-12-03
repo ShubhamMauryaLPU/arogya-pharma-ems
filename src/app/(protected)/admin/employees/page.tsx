@@ -1,27 +1,5 @@
-import Link from "next/link";
-import { Card } from "@/components/ui/card";
-import { EmployeeDirectory } from "@/features/employees/components/employee-directory";
-
-export default function AdminEmployeesPage() {
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Employees</h1>
-          <p className="text-sm text-zinc-500">
-            View and manage your organization&apos;s employees.
-          </p>
-        </div>
-        <Link
-          href="/admin/employees/add"
-          className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900"
-        >
-          Add Employee
-        </Link>
-      </div>
-      <Card title="Employee Directory">
-        <EmployeeDirectory />
-      </Card>
-    </div>
-  );
+import { Suspense } from "react";
+import { WorkspacePage } from "@/features/workspace/workspace-page";
+export default function Page() {
+  return <Suspense fallback={<p>Loading workspace...</p>}><WorkspacePage fixedPath="/employees" legacyPath="/admin/employees" /></Suspense>;
 }

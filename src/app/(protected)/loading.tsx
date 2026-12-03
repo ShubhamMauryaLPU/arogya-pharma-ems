@@ -1,7 +1,16 @@
 export default function ProtectedLoading() {
   return (
-    <div className="flex items-center justify-center p-12">
-      <div className="h-7 w-7 animate-spin rounded-full border-4 border-zinc-300 border-t-zinc-900 dark:border-zinc-700 dark:border-t-zinc-100" />
+    <div className="space-y-6" aria-busy="true" aria-label="Loading page">
+      <div className="h-16 w-72 max-w-full animate-pulse rounded-lg bg-zinc-200/70 dark:bg-zinc-800" />
+      <div className="h-36 animate-pulse rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div
+            key={index}
+            className="h-28 animate-pulse rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950"
+          />
+        ))}
+      </div>
     </div>
   );
 }

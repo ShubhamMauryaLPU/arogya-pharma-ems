@@ -1,6 +1,6 @@
 import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api/client";
-import { normalizeEmployeeRole } from "@/lib/auth/rbac";
+import { getWorkspaceBasePath, normalizeEmployeeRole } from "@/lib/auth/rbac";
 import { authService } from "@/features/auth/services/auth.service";
 import { USER_TYPE, type AuthUser } from "@/features/auth/types";
 import { prefetchPrivateMenus } from "@/features/menus/queries/private-menu-options";
@@ -17,7 +17,7 @@ export const authKeys = {
 async function fetchUser(signal?: AbortSignal): Promise<AuthUser | null> {
   try {
     const { user } = await authService.me(signal);
-    if (!user || user.userType !== USER_TYPE.EMPLOYEE || !normalizeEmployeeRole(user.role?.name)) {
+    if (!user || user.userType !== USER_TYPE.EMPLOYEE || !normalizeEmployeeRole(user.role?.name) || getWorkspaceBasePath(user.role) === null) {
       return null;
     }
     return user;
@@ -45,7 +45,7 @@ function isValidEmployeeUser(user: AuthUser | null | undefined): user is AuthUse
   return Boolean(
     user &&
       user.userType === USER_TYPE.EMPLOYEE &&
-      normalizeEmployeeRole(user.role?.name),
+      normalizeEmployeeRole(user.role?.name) && getWorkspaceBasePath(user.role) !== null,
   );
 }
 

@@ -53,7 +53,18 @@ export function PrivateMenuNavigation({ onNavigate, variant = "inline" }: { onNa
   const pathname = usePathname();
   const query = usePrivateMenus();
 
-  if (query.isPending) return <p role="status" className="px-3 text-sm text-zinc-500">Loading navigation...</p>;
+  if (query.isPending) {
+    return (
+      <div role="status" aria-label="Loading navigation" className="space-y-2 px-1">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <div
+            key={index}
+            className="h-10 animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-900"
+          />
+        ))}
+      </div>
+    );
+  }
   if (!query.data && query.isError) {
     return (
       <div className="space-y-3 px-3">

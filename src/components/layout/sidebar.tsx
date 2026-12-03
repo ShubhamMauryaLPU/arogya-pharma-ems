@@ -5,10 +5,10 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   COMMON_NAV_ITEMS,
-  EMPLOYEE_NAV_ITEMS,
   type NavItem,
 } from "@/config/navigation";
-import { canAccessArea } from "@/lib/auth/rbac";
+import { getWorkspacePath } from "@/lib/auth/rbac";
+import { useAuth } from "@/context/auth-context";
 import type { EmployeeRole } from "@/features/auth/types";
 import { Button } from "@/components/ui/button";
 import { PrivateMenuNavigation } from "@/features/menus/components/private-menu-navigation";
@@ -31,8 +31,8 @@ function renderNavSection(
       <div className={styles.fallbackLinks}>
         {items.map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-          const icon = item.href === "/security" ? "ShieldCheck"
-            : item.href === "/profile" ? "UserRound"
+          const icon = item.href.endsWith("/security") ? "ShieldCheck"
+            : item.href.endsWith("/profile") ? "UserRound"
             : item.href.includes("attendance") ? "CalendarDays"
             : item.href.includes("team") ? "Users" : "LayoutDashboard";
           return (
@@ -60,11 +60,12 @@ export function Sidebar({ role, onNavigate, onClose }: {
   onClose?: () => void;
 }) {
   const pathname = usePathname();
+  const { user } = useAuth();
 
   return (
     <aside className={styles.sidebar} data-workspace-sidebar="">
       <div className={styles.brandRow}>
-        <Link href="/dashboard" className={styles.brand}>
+        <Link href={getWorkspacePath(user?.role, "/dashboard")} className={styles.brand}>
           <Image src="/icons/arogya-icon-192.png" alt="" width={34} height={34} />
           <span><strong>Arogya Pharma</strong><small>Employee Portal</small></span>
         </Link>
@@ -77,12 +78,8 @@ export function Sidebar({ role, onNavigate, onClose }: {
         )}
       </div>
       <nav aria-label="Main navigation" className={styles.navigation}>
-        {canAccessArea(role, "admin") ? (
-          <PrivateMenuNavigation variant="flyout" onNavigate={onNavigate} />
-        ) : canAccessArea(role, "employee") ? (
-          renderNavSection("Employee Portal", EMPLOYEE_NAV_ITEMS, pathname, onNavigate)
-        ) : null}
-        {renderNavSection("Common", COMMON_NAV_ITEMS, pathname, onNavigate)}
+        {role && <PrivateMenuNavigation variant="flyout" onNavigate={onNavigate} />}
+        {renderNavSection("Common", COMMON_NAV_ITEMS.map(item => ({ ...item, href: getWorkspacePath(user?.role, item.href) })), pathname, onNavigate)}
       </nav>
     </aside>
   );

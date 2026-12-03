@@ -12,13 +12,13 @@ const MENU_POSITIONS: readonly MenuPosition[] = ["sidebar", "topbar"];
 export const menuKeys = {
   all: ["menus"] as const,
   privateAll: ["menus", "private"] as const,
-  private: (userId?: string, role?: EmployeeRole | null, position: MenuPosition = "sidebar") =>
-    ["menus", "private", userId, role, position] as const,
+  private: (userId?: string, role?: EmployeeRole | null, position: MenuPosition = "sidebar", menuBasePath: string | null = null) =>
+    ["menus", "private", userId, role, position, menuBasePath] as const,
 };
 
-export function privateMenuOptions(userId?: string, role?: EmployeeRole | null, position: MenuPosition = "sidebar") {
+export function privateMenuOptions(userId?: string, role?: EmployeeRole | null, position: MenuPosition = "sidebar", menuBasePath: string | null = null) {
   return queryOptions({
-    queryKey: menuKeys.private(userId, role, position),
+    queryKey: menuKeys.private(userId, role, position, menuBasePath),
     queryFn: async ({ signal }) => {
       const result = await menuService.getPrivateMenus(position, signal);
       if (!result.success || !Array.isArray(result.data)) throw new Error("Unable to load navigation");
@@ -40,7 +40,7 @@ export async function prefetchPrivateMenus(client: QueryClient, user?: AuthUser 
   await Promise.all(
     MENU_POSITIONS.map((position) =>
       client.prefetchQuery({
-        ...privateMenuOptions(user.id, role, position),
+        ...privateMenuOptions(user.id, role, position, user.role.menuBasePath ?? null),
         retry: false,
       }),
     ),
