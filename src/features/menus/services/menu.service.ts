@@ -10,6 +10,22 @@ export const menuService = {
     );
   },
 
+  getAdminPrivateMenus: (position?: MenuPosition, signal?: AbortSignal) => {
+    const query = position ? `?position=${position}` : "";
+    return apiClient<MenuListResponse>(
+      `/api/menus/private${query}`,
+      { signal },
+    );
+  },
+
+  getPublicMenus: (position?: MenuPosition, signal?: AbortSignal) => {
+    const query = position ? `?position=${position}` : "";
+    return apiClient<MenuListResponse>(
+      `/api/menus/public${query}`,
+      { signal },
+    );
+  },
+
   createMenu: (payload: {
     label: string;
     icon?: string;
