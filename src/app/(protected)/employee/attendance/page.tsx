@@ -1,4 +1,4 @@
-import { Card } from "@/components/ui/card";
+import { AttendancePunchCard } from "@/features/attendance/components/attendance-punch-card";
 
 export default function EmployeeAttendancePage() {
   return (
@@ -6,14 +6,10 @@ export default function EmployeeAttendancePage() {
       <div>
         <h1 className="text-2xl font-bold">My Attendance</h1>
         <p className="text-sm text-zinc-500">
-          Check-in / Check-out self-service aligned with PUNCH_TYPE & ATTENDANCE_STATUS enums.
+          Punch in / punch out with camera photo verification and 1 km company geofence check.
         </p>
       </div>
-      <Card title="Punch History">
-        <p className="text-sm text-zinc-500">
-          Employee punch-in / punch-out controls and history table go here.
-        </p>
-      </Card>
+      <AttendancePunchCard showHistory />
     </div>
   );
 }

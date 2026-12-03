@@ -6,8 +6,11 @@ export const BACKEND_ENDPOINTS = {
   AUTH_LOGOUT: "/api/v1/auth/logout",
   AUTH_ME: "/api/v1/auth/me",
   EMPLOYEES: "/api/v1/emp",
+  COMPANY: "/api/v1/company",
   MENUS: "/api/v1/menu",
   MENUS_PUBLIC: "/api/v1/menu/public",
   MENUS_PRIVATE: "/api/v1/menu/private",
   MENUS_CREATE: "/api/v1/menu",
+  ATTENDANCE_TODAY: "/api/v1/attendance/today",
+  ATTENDANCE_PUNCH: "/api/v1/attendance/punch",
 } as const;

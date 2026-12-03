@@ -1,25 +1,16 @@
 import { StatsCard } from "@/components/charts/stats-card";
-import { Card } from "@/components/ui/card";
+import { AttendancePunchCard } from "@/features/attendance/components/attendance-punch-card";
+import { DashboardGreeting } from "@/features/dashboard/components/dashboard-greeting";
 
 export default function EmployeeDashboardPage() {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Employee Workspace</h1>
-        <p className="text-sm text-zinc-500">
-          Dedicated portal for Pharmacists, Doctors, Delivery Partners, and Staff.
-        </p>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatsCard label="Today's Punch" value="Not Checked In" hint="PUNCH_TYPE" />
+      <DashboardGreeting />
+      <AttendancePunchCard showHistory />
+      <div className="grid gap-4 sm:grid-cols-2">
         <StatsCard label="Employment Type" value="—" hint="full_time / part_time / contract_temp" />
         <StatsCard label="Work Location" value="—" hint="Assigned medical house" />
       </div>
-      <Card title="My Daily Overview">
-        <p className="text-sm text-zinc-500">
-          Shift summary, attendance status, and announcements go here.
-        </p>
-      </Card>
     </div>
   );
 }

@@ -9,6 +9,7 @@ export interface CompanyAddress {
 }
 
 export interface CompanyLicense {
+  _id?: string;
   type: string;
   number: string;
   issuingAuthority?: string | null;
@@ -24,6 +25,8 @@ export interface Company {
   description?: string | null;
   gstin?: string | null;
   cin?: string | null;
+  pan?: string | null;
+  tan?: string | null;
   incorporatedOn?: string | null;
   registeredAddress?: CompanyAddress | null;
   billingAddress?: CompanyAddress | null;

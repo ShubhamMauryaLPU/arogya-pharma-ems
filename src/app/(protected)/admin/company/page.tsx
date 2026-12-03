@@ -1,19 +1,14 @@
-import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/layout/page-header";
+import { CompanyProfile } from "@/features/company/components/company-profile";
 
 export default function AdminCompanyPage() {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Company & Pharma Licenses</h1>
-        <p className="text-sm text-zinc-500">
-          Matches newBackend Company schema (legalName, GSTIN, CIN, PAN/TAN, addresses, drug licenses).
-        </p>
-      </div>
-      <Card title="Company Profile">
-        <p className="text-sm text-zinc-500">
-          Company registration details and license records will render here once /api/v1/company is mounted.
-        </p>
-      </Card>
+      <PageHeader
+        title="Company & Pharma Licenses"
+        description="Registration details, tax identifiers, addresses, and drug licences from the company record."
+      />
+      <CompanyProfile />
     </div>
   );
 }
