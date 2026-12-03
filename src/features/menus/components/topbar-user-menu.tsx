@@ -146,7 +146,7 @@ export function TopbarUserMenu() {
         onClick={() => setOpen((value) => !value)}
         className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-zinc-200 bg-white py-1.5 pl-2 pr-3 transition-colors hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-900"
       >
-        <Avatar name={user.name} tone="accent" />
+        <Avatar name={user.name} src={user.avatar} tone="accent" />
         <span className="hidden min-w-0 text-left sm:block">
           <span className="block max-w-40 truncate text-sm font-semibold">{user.name}</span>
           <span className="block text-xs text-zinc-500 dark:text-zinc-400">{user.role?.label}</span>

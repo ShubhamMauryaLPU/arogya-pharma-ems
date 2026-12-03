@@ -28,14 +28,25 @@ export type EmployeeRole = (typeof USER_ROLE)[keyof typeof USER_ROLE];
 export type RoleArea = "superadmin" | "admin" | "employee" | "common";
 
 export interface AuthUserRole {
+  _id?: string;
   name: string;
   label: string;
+}
+
+export interface AuthUserRelation {
+  _id?: string;
+  id?: string;
+  name?: string;
+  label?: string;
+  username?: string;
+  email?: string;
 }
 
 export interface AuthUser {
   id: string;
   username?: string;
   name: string;
+  aliasName?: string | null;
   email: string;
   phone: string | null;
   avatar?: string | null;
@@ -45,6 +56,24 @@ export interface AuthUser {
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
   requiresProfileCompletion: boolean;
+  authPreference?: AuthPreference;
+  avatar?: string | null;
+  gender?: string | null;
+  dob?: string | null;
+  designation?: string | null;
+  department?: string | AuthUserRelation | null;
+  doj?: string | null;
+  salary?: number | null;
+  employmentType?: string | null;
+  company?: string | AuthUserRelation | null;
+  reportingManager?: string | AuthUserRelation | null;
+  workLocation?: string | null;
+  dateOfLeaving?: string | null;
+  lastLogin?: string | null;
+  isActive?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  [key: string]: unknown;
 }
 
 export interface ContinueLoginResponse {

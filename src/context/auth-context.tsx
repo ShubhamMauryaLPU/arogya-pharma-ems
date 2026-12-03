@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { canAccessArea, normalizeEmployeeRole } from "@/lib/auth/rbac";
 import { authKeys } from "@/features/auth/queries/auth-options";
 import { useCurrentUser, useLogin, useLogout, useVerifyOtp } from "@/features/auth/queries/use-auth";
+import { clearPersistedPrivateMenus } from "@/features/menus/queries/menu-cache-persistence";
 import type { AuthUser, EmployeeRole, RoleArea, LoginResponse } from "@/features/auth/types";
 
 interface AuthContextValue {
@@ -16,7 +17,7 @@ interface AuthContextValue {
   error: Error | null;
   canAccess: (area: RoleArea) => boolean;
   login: (identifier: string, password: string) => Promise<LoginResponse>;
-  verifyOtp: (challengeId: string, code: string) => Promise<void>;
+  verifyOtp: (challengeId: string, code: string) => Promise<AuthUser>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<AuthUser | null>;
 }
@@ -70,6 +71,7 @@ export function AuthProvider({ initialUser, children }: {
         if (initialUser) {
           if (!nextUser) {
             client.clear();
+            clearPersistedPrivateMenus();
             window.location.replace("/login");
           } else if (
             nextUser.id !== initialUser.id ||
@@ -77,6 +79,7 @@ export function AuthProvider({ initialUser, children }: {
           ) {
             // Re-run server authorization and discard data when identity or permissions change.
             client.clear();
+            clearPersistedPrivateMenus();
             window.location.reload();
           }
         }

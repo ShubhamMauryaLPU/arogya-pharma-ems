@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/context/auth-context";
+import { getRoleHomePath } from "@/lib/auth/rbac";
 import { isValidOtpCode } from "@/lib/utils/validators";
 
 export function OtpForm({ challengeId }: { challengeId?: string }) {
@@ -25,8 +26,8 @@ export function OtpForm({ challengeId }: { challengeId?: string }) {
     }
     setLoading(true);
     try {
-      await verifyOtp(challengeId, code.trim());
-      window.location.href = "/dashboard";
+      const user = await verifyOtp(challengeId, code.trim());
+      window.location.href = getRoleHomePath(user.role?.name);
     } catch (err) {
       setError(err instanceof Error ? err.message : "OTP verification failed");
     } finally {

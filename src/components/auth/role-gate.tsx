@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { connection } from "next/server";
 import { requireRoleArea } from "@/lib/auth/dal";
 import type { RoleArea } from "@/features/auth/types";
 
@@ -10,6 +11,7 @@ export async function RoleGate({
   area: RoleArea;
   children: ReactNode;
 }) {
+  await connection();
   await requireRoleArea(area);
   return <>{children}</>;
 }

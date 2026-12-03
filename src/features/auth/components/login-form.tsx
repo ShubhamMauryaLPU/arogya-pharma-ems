@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authService } from "@/features/auth/services/auth.service";
 import { useAuth } from "@/context/auth-context";
+import { getRoleHomePath } from "@/lib/auth/rbac";
 import { isValidIdentifier } from "@/lib/utils/validators";
 
 export function LoginForm({ onOtpRequired }: { onOtpRequired?: (challengeId: string) => void }) {
@@ -55,7 +56,9 @@ export function LoginForm({ onOtpRequired }: { onOtpRequired?: (challengeId: str
         continueWithOtp(res.challengeId);
         return;
       }
-      window.location.href = "/dashboard";
+      // Full reload clears public LoginDrawer modal/scroll state and Next's router cache;
+      // prefetched menus are restored immediately from sessionStorage.
+      window.location.href = getRoleHomePath(res.user?.role?.name);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {
