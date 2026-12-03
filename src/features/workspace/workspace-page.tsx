@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Card } from "@/components/ui/card";
 import { requireAuth } from "@/lib/auth/dal";
 import { canAccessArea, getRoleHomePath, getWorkspacePath, safeMenuPath } from "@/lib/auth/rbac";
@@ -31,6 +32,7 @@ export async function WorkspacePage({ fixedPath, legacyPath, params }: {
   legacyPath?: string;
   params?: Promise<{ workspace: string[] }>;
 }) {
+  await connection();
   const session = await requireAuth();
   const pathname = params ? `/${(await params).workspace.map(encodeURIComponent).join("/")}` : legacyPath;
   const pagePath = fixedPath ?? (pathname ? getWorkspacePagePath(session.user.role, pathname) : null);
@@ -42,7 +44,7 @@ export async function WorkspacePage({ fixedPath, legacyPath, params }: {
 
   const admin = canAccessArea(session.role, "admin");
   const moduleKey = pagePath.split("/")[1];
-  const adminOnly = ["employees", "admins", "departments", "roles", "company", "menus"].includes(moduleKey);
+  const adminOnly = ["admins", "departments", "roles", "company", "menus"].includes(moduleKey);
   if (adminOnly && !admin) redirect("/unauthorized");
   // Self-service pages retain their existing employee access. Module pages
   // additionally require an assigned menu; URLs do not confer API privileges.

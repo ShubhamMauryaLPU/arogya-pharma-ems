@@ -8,7 +8,7 @@ export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await authorizeApi("admin");
+  const auth = await authorizeApi("common");
   if (auth.response) return auth.response;
   const { accessToken } = auth.session;
 

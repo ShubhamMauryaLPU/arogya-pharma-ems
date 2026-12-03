@@ -6,6 +6,10 @@ import { filterPrivateMenuTree, resolvePrivateMenuTree } from "@/features/menus/
 import { menuKeys } from "@/features/menus/queries/private-menu-options";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/server", async () => {
+  const actual = await vi.importActual<typeof import("next/server")>("next/server");
+  return { ...actual, connection: vi.fn().mockResolvedValue(undefined) };
+});
 vi.mock("@/lib/auth/dal", () => ({ getVerifiedSession: vi.fn(), requireAuth: vi.fn() }));
 vi.mock("@/lib/api/backend", () => ({ fetchBackend: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: (path: string) => { throw new Error(`redirect:${path}`); }, notFound: () => { throw new Error("not-found"); } }));

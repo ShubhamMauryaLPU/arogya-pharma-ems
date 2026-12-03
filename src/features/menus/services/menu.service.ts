@@ -1,7 +1,17 @@
 import { apiClient } from "@/lib/api/client";
-import type { MenuListResponse, MenuPosition, MenuTreeNode } from "@/features/menus/types";
+import type {
+  AllMenusResponse,
+  AssignMenusInput,
+  CopyRoleMenusInput,
+  MenuListResponse,
+  MenuPosition,
+  MenuTreeNode,
+} from "@/features/menus/types";
 
 export const menuService = {
+  getAllMenus: (signal?: AbortSignal) =>
+    apiClient<AllMenusResponse>("/api/menus/all", { signal }),
+
   getPrivateMenus: (position?: MenuPosition, signal?: AbortSignal) => {
     const query = position ? `?position=${position}` : "";
     return apiClient<MenuListResponse>(
@@ -38,6 +48,27 @@ export const menuService = {
     sequence?: number;
   }) =>
     apiClient<{ success: boolean; data: MenuTreeNode }>("/api/menus", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateMenuStatus: (id: string, isActive: boolean) =>
+    apiClient<{ success: boolean; data?: MenuTreeNode; message?: string }>(
+      `/api/menus/${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ isActive }),
+      },
+    ),
+
+  assignMenus: (payload: AssignMenusInput) =>
+    apiClient<{ success: boolean; message?: string }>("/api/menus/assign", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  copyRoleMenus: (payload: CopyRoleMenusInput) =>
+    apiClient<{ success: boolean; message?: string }>("/api/menus/copy", {
       method: "POST",
       body: JSON.stringify(payload),
     }),
