@@ -63,8 +63,8 @@ export function AttendancePunchCard({ showHistory = false }: { showHistory?: boo
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="grid w-full grid-cols-2 gap-3 text-sm sm:w-auto sm:grid-cols-4 sm:gap-5">
               <div>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">Check In</p>
                 <p className="mt-0.5 font-semibold">{formatTime(attendance?.checkIn)}</p>
@@ -88,6 +88,7 @@ export function AttendancePunchCard({ showHistory = false }: { showHistory?: boo
             <Button
               type="button"
               variant={isCheckedIn ? "danger" : "accent"}
+              className="w-full shrink-0 sm:w-auto"
               onClick={() => {
                 setLastMarkedMessage(null);
                 setModalOpen(true);

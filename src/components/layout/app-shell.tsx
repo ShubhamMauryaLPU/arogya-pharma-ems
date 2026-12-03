@@ -39,7 +39,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [mobileOpen]);
 
   return (
-    <div className="flex min-h-dvh w-full bg-zinc-50 dark:bg-zinc-900">
+    <div className="flex min-h-dvh w-full overflow-x-clip bg-zinc-50 dark:bg-zinc-900">
       <a href="#workspace-content" className="sr-only z-50 rounded-md bg-white p-3 text-zinc-900 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
@@ -77,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           mobileSidebarOpen={mobileOpen}
           onOpenMobileSidebar={openMobile}
         />
-        <main id="workspace-content" tabIndex={-1} className="min-w-0 flex-1 p-4 outline-none sm:p-6">
+        <main id="workspace-content" tabIndex={-1} className="min-w-0 w-full flex-1 p-3 outline-none sm:p-5 lg:p-6">
           {children}
         </main>
       </div>

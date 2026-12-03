@@ -28,12 +28,12 @@ export function DataTable<T extends { _id: string }>({
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+    <div className="w-full max-w-full overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
       <table className="w-full text-left text-sm">
         <thead className="bg-zinc-50 dark:bg-zinc-900">
           <tr>
             {columns.map((col) => (
-              <th key={String(col.key)} className="px-4 py-3 font-medium">
+              <th key={String(col.key)} className="whitespace-nowrap px-3 py-2.5 font-medium sm:px-4 sm:py-3">
                 {col.header}
               </th>
             ))}
@@ -47,7 +47,7 @@ export function DataTable<T extends { _id: string }>({
               className={`border-t border-zinc-200 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900 ${onRowClick ? "cursor-pointer" : ""}`}
             >
               {columns.map((col) => (
-                <td key={String(col.key)} className="px-4 py-3">
+                <td key={String(col.key)} className="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3">
                   {col.render
                     ? col.render(row[col.key], row)
                     : String(row[col.key] ?? "—")}

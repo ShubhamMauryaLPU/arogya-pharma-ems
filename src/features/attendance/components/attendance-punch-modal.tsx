@@ -322,12 +322,12 @@ export function AttendancePunchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-2 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="attendance-punch-modal-title"
     >
-      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-950">
+      <div className="max-h-[95dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-zinc-200 bg-white p-4 shadow-xl sm:p-6 dark:border-zinc-800 dark:bg-zinc-950">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="attendance-punch-modal-title" className="text-lg font-semibold">
@@ -504,10 +504,11 @@ export function AttendancePunchModal({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+          <div className="flex flex-col-reverse gap-2 border-t border-zinc-200 pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-3 dark:border-zinc-800">
             <Button
               type="button"
               variant="secondary"
+              className="w-full sm:w-auto"
               onClick={onClose}
               disabled={punchMutation.isPending}
             >
@@ -516,6 +517,7 @@ export function AttendancePunchModal({
             <Button
               type="button"
               variant={isCheckIn ? "accent" : "primary"}
+              className="w-full sm:w-auto"
               onClick={handleSubmit}
               disabled={!canSubmit}
             >
