@@ -1,5 +1,4 @@
 import type {
-  AttendanceApproval,
   AttendanceStatus,
   PunchType,
 } from "@/features/employees/types";
@@ -30,7 +29,6 @@ export interface AttendanceRecord {
   checkIn: string | null;
   checkOut: string | null;
   totalHours: number | null;
-  approval: AttendanceApproval;
   sessions: AttendanceSession[];
   punches: AttendancePunch[];
 }

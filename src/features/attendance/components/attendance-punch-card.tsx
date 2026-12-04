@@ -73,8 +73,8 @@ export function AttendancePunchCard({ showHistory = false }: { showHistory?: boo
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             {isLoading ? (
-              <div className="grid w-full grid-cols-2 gap-3 sm:w-auto sm:grid-cols-4 sm:gap-5">
-                {Array.from({ length: 4 }).map((_, index) => (
+              <div className="grid w-full grid-cols-2 gap-3 sm:w-auto sm:grid-cols-3 sm:gap-5">
+                {Array.from({ length: 3 }).map((_, index) => (
                   <div key={index} className="space-y-1.5">
                     <div className="h-3 w-16 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
                     <div className="h-5 w-14 animate-pulse rounded bg-zinc-100 dark:bg-zinc-900" />
@@ -82,7 +82,7 @@ export function AttendancePunchCard({ showHistory = false }: { showHistory?: boo
                 ))}
               </div>
             ) : (
-              <div className="grid w-full grid-cols-2 gap-3 text-sm sm:w-auto sm:grid-cols-4 sm:gap-5">
+              <div className="grid w-full grid-cols-2 gap-3 text-sm sm:w-auto sm:grid-cols-3 sm:gap-5">
                 <div>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400">Check In</p>
                   <p className="mt-0.5 font-semibold">{formatTime(attendance?.checkIn)}</p>
@@ -94,12 +94,6 @@ export function AttendancePunchCard({ showHistory = false }: { showHistory?: boo
                 <div>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400">Total Hours</p>
                   <p className="mt-0.5 font-semibold">{formatHours(attendance?.totalHours)}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">Approval</p>
-                  <p className="mt-0.5 font-semibold capitalize">
-                    {attendance?.approval ?? "—"}
-                  </p>
                 </div>
               </div>
             )}

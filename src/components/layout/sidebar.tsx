@@ -7,7 +7,6 @@ import { useAuth } from "@/context/auth-context";
 import type { EmployeeRole } from "@/features/auth/types";
 import { Button } from "@/components/ui/button";
 import { PrivateMenuNavigation } from "@/features/menus/components/private-menu-navigation";
-import styles from "./sidebar.module.css";
 
 export function Sidebar({ role, onNavigate, onClose }: {
   role: EmployeeRole | null;
@@ -41,7 +40,7 @@ export function Sidebar({ role, onNavigate, onClose }: {
           </Button>
         )}
       </div>
-      <nav aria-label="Main navigation" className={styles.navigation}>
+      <nav aria-label="Main navigation" className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-3 pt-3 pb-[18px]">
         {role && <PrivateMenuNavigation variant="flyout" onNavigate={onNavigate} />}
       </nav>
     </aside>

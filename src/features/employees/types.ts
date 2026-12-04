@@ -45,15 +45,6 @@ export const PUNCH_TYPE = {
 
 export type PunchType = (typeof PUNCH_TYPE)[keyof typeof PUNCH_TYPE];
 
-export const ATTENDANCE_APPROVAL = {
-  APPROVED: "approved",
-  PENDING: "pending",
-  REJECTED: "rejected",
-} as const;
-
-export type AttendanceApproval =
-  (typeof ATTENDANCE_APPROVAL)[keyof typeof ATTENDANCE_APPROVAL];
-
 export interface PopulatedRoleSummary {
   _id?: string;
   name: string;

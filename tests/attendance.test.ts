@@ -104,7 +104,6 @@ describe("attendance service", () => {
             checkIn: "2026-12-03T09:00:00.000Z",
             checkOut: null,
             totalHours: 0,
-            approval: "pending",
             sessions: [{ loginTime: "2026-12-03T09:00:00.000Z", logoutTime: null }],
             punches: [],
           },

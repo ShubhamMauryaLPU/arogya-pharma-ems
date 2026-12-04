@@ -5,13 +5,10 @@ export default function AdminAttendancePage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Attendance Management</h1>
-        <p className="text-sm text-zinc-500">
-          Aligned with newBackend ATTENDANCE_STATUS & ATTENDANCE_APPROVAL enums.
-        </p>
       </div>
-      <Card title="Staff Attendance Approvals">
+      <Card title="Staff Punch Logs">
         <p className="text-sm text-zinc-500">
-          Team punch logs and approval queue placeholder.
+          Staff punch logs are not available on this page yet.
         </p>
       </Card>
     </div>
