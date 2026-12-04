@@ -111,6 +111,8 @@ const licenseColumns: TableColumn<LicenseRow>[] = [
 function CompanyDetails({ company, onEdit }: { company: Company; onEdit: () => void }) {
   const website = safeHttpUrl(company.website);
   const logoUrl = safeHttpUrl(company.logoUrl);
+  const { officeHours } = company;
+  const workingMinutes = officeHours ? Math.round(officeHours.totalWorkingHours * 60) : 0;
   const licenses: LicenseRow[] = (company.licenses ?? []).map((license, index) => ({
     ...license,
     _id: license._id ?? `${license.type}-${license.number}-${index}`,
@@ -177,6 +179,20 @@ function CompanyDetails({ company, onEdit }: { company: Company; onEdit: () => v
         </Card>
       </div>
 
+      <Card title="Office Hours" description="India Standard Time (IST)">
+        {officeHours ? (
+          <dl className="grid gap-4 sm:grid-cols-3">
+            <Field label="Opening time">{officeHours.startTime}</Field>
+            <Field label="Closing time">{officeHours.endTime}</Field>
+            <Field label="Total working hours">
+              {Math.floor(workingMinutes / 60)}h {workingMinutes % 60}m
+            </Field>
+          </dl>
+        ) : (
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">No office hours set.</p>
+        )}
+      </Card>
+
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Registered address">
           <AddressDetails address={company.registeredAddress} />
@@ -198,7 +214,16 @@ export function CompanyProfile() {
   const [isEditing, setIsEditing] = useState(false);
 
   if (query.isPending) {
-    return <p role="status" className="text-sm text-zinc-500">Loading company...</p>;
+    return (
+      <div role="status" aria-label="Loading company" className="space-y-6">
+        <div className="h-14 w-64 max-w-full animate-pulse rounded-lg bg-zinc-200/70 dark:bg-zinc-800" />
+        <div className="h-44 animate-pulse rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950" />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="h-40 animate-pulse rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950" />
+          <div className="h-40 animate-pulse rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950" />
+        </div>
+      </div>
+    );
   }
 
   if (query.isError) {

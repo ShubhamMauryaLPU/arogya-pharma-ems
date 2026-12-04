@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 export function ConfirmModal({
   open,
@@ -15,6 +16,8 @@ export function ConfirmModal({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  useScrollLock(open);
+
   if (!open) return null;
 
   return (

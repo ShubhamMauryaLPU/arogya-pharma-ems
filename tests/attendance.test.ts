@@ -9,6 +9,14 @@ import {
   formatDistance,
   isWithinAttendanceRadius,
 } from "@/features/attendance/utils/geo";
+import {
+  calculatePresentMs,
+  formatDurationHm,
+  formatDurationHms,
+  formatOfficeHoursSummary,
+  formatTime24To12,
+  getWorkingHoursTarget,
+} from "@/features/attendance/utils/schedule";
 import { PUNCH_TYPE } from "@/features/employees/types";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -125,5 +133,60 @@ describe("attendance service", () => {
       "/api/attendance/punch",
       expect.objectContaining({ method: "POST" }),
     );
+  });
+
+  it("fetches today's team attendance summary", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      Response.json({
+        success: true,
+        summary: { total: 42, checkedIn: 36, late: 3, onLeave: 3 },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await attendanceService.getSummary();
+    expect(result.summary).toEqual({
+      total: 42,
+      checkedIn: 36,
+      late: 3,
+      onLeave: 3,
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/attendance/summary",
+      expect.objectContaining({ credentials: "include" }),
+    );
+  });
+});
+
+describe("attendance schedule & live hours helpers", () => {
+  it("formats 24h office hours into 12h IST summary", () => {
+    expect(formatTime24To12("10:00")).toBe("10:00 AM");
+    expect(formatTime24To12("19:00")).toBe("7:00 PM");
+    expect(
+      formatOfficeHoursSummary({
+        startTime: "10:00",
+        endTime: "19:00",
+        totalWorkingHours: 9,
+      }),
+    ).toBe("10:00 AM – 7:00 PM IST · 9 hrs");
+    expect(getWorkingHoursTarget({ startTime: "10:00", endTime: "19:00" })).toBe(9);
+  });
+
+  it("counts completed and active session durations into HH:MM:SS", () => {
+    const sessions = [
+      {
+        loginTime: "2026-12-04T04:30:00.000Z",
+        logoutTime: "2026-12-04T05:30:00.000Z",
+      },
+      {
+        loginTime: "2026-12-04T06:00:00.000Z",
+        logoutTime: null,
+      },
+    ];
+    const nowMs = new Date("2026-12-04T06:45:30.000Z").getTime();
+    const presentMs = calculatePresentMs(sessions, nowMs);
+    expect(presentMs).toBe((3600 + 45 * 60 + 30) * 1000);
+    expect(formatDurationHms(presentMs)).toBe("01:45:30");
+    expect(formatDurationHm(presentMs)).toBe("1h 45m");
   });
 });

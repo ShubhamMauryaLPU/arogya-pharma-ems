@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { EmployeeForm } from "@/features/employees/components/employee-form";
 import type { Employee } from "@/features/employees/types";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 export function AddEmployeeModal({
   open,
@@ -14,6 +15,8 @@ export function AddEmployeeModal({
   onClose: () => void;
   onCreated?: (employee: Employee) => void;
 }) {
+  useScrollLock(open);
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {

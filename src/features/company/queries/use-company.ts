@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/auth-context";
 import { companyService } from "@/features/company/services/company.service";
-import type { Company } from "@/features/company/types";
+import type { CompanyUpdate } from "@/features/company/types";
 
 export const companyKeys = {
   all: ["company"] as const,
@@ -26,7 +26,7 @@ export function useCompany() {
 export function useUpdateCompany() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: Partial<Company>) => {
+    mutationFn: async (payload: CompanyUpdate) => {
       const result = await companyService.update(payload);
       if (!result.success) throw new Error("Unable to update company");
       return result.company;

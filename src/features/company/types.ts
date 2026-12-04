@@ -17,6 +17,15 @@ export interface CompanyLicense {
   expiresOn?: string | null;
 }
 
+export interface CompanyOfficeTimes {
+  startTime: string;
+  endTime: string;
+}
+
+export interface CompanyOfficeHours extends CompanyOfficeTimes {
+  totalWorkingHours: number;
+}
+
 export interface Company {
   _id: string;
   legalName: string;
@@ -30,6 +39,7 @@ export interface Company {
   incorporatedOn?: string | null;
   registeredAddress?: CompanyAddress | null;
   billingAddress?: CompanyAddress | null;
+  officeHours?: CompanyOfficeHours | null;
   email?: string | null;
   phone?: string | null;
   supportEmail?: string | null;
@@ -41,3 +51,7 @@ export interface Company {
   createdAt: string;
   updatedAt: string;
 }
+
+export type CompanyUpdate = Partial<Omit<Company, "officeHours">> & {
+  officeHours?: CompanyOfficeTimes | null;
+};

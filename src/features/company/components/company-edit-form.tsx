@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useUpdateCompany } from "@/features/company/queries/use-company";
-import type { Company, CompanyAddress, CompanyLicense } from "@/features/company/types";
+import type { Company, CompanyAddress, CompanyLicense, CompanyOfficeTimes, CompanyUpdate } from "@/features/company/types";
 
 interface AddressDraft {
   line1: string;
@@ -45,6 +45,7 @@ interface CompanyDraft {
   website: string;
   registeredAddress: AddressDraft;
   billingAddress: AddressDraft;
+  officeHours: CompanyOfficeTimes & { edited: boolean };
   licenses: LicenseDraft[];
 }
 
@@ -98,6 +99,11 @@ function toDraft(company: Company): CompanyDraft {
     website: company.website ?? "",
     registeredAddress: toAddressDraft(company.registeredAddress),
     billingAddress: toAddressDraft(company.billingAddress),
+    officeHours: {
+      startTime: company.officeHours?.startTime ?? "",
+      endTime: company.officeHours?.endTime ?? "",
+      edited: false,
+    },
     licenses: (company.licenses ?? []).map(toLicenseDraft),
   };
 }
@@ -131,7 +137,8 @@ function serializeAddress(draft: AddressDraft): CompanyAddress | null {
   };
 }
 
-function serializePayload(draft: CompanyDraft): Partial<Company> {
+function serializePayload(draft: CompanyDraft): CompanyUpdate {
+  const { startTime, endTime, edited } = draft.officeHours;
   return {
     legalName: draft.legalName.trim(),
     displayName: nullableText(draft.displayName),
@@ -151,6 +158,7 @@ function serializePayload(draft: CompanyDraft): Partial<Company> {
     website: nullableText(draft.website),
     registeredAddress: serializeAddress(draft.registeredAddress),
     billingAddress: serializeAddress(draft.billingAddress),
+    ...(edited ? { officeHours: startTime || endTime ? { startTime, endTime } : null } : {}),
     licenses: draft.licenses.map((license) => ({
       type: license.type.trim(),
       number: license.number.trim(),
@@ -243,6 +251,10 @@ export function CompanyEditForm({
 
   const updateField = <K extends keyof CompanyDraft>(field: K, value: CompanyDraft[K]) => {
     setDraft((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const updateOfficeTime = (field: keyof CompanyOfficeTimes, value: string) => {
+    setDraft((prev) => ({ ...prev, officeHours: { ...prev.officeHours, [field]: value, edited: true } }));
   };
 
   const updateLicense = (index: number, field: keyof LicenseDraft, value: string) => {
@@ -354,6 +366,27 @@ export function CompanyEditForm({
               className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
             />
           </div>
+        </div>
+      </Card>
+
+      <Card title="Office Hours" description="Times are in IST. Leave both blank to clear the schedule.">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            id="officeStartTime"
+            label="Opening time"
+            type="time"
+            required={Boolean(draft.officeHours.endTime)}
+            value={draft.officeHours.startTime}
+            onChange={(e) => updateOfficeTime("startTime", e.target.value)}
+          />
+          <Input
+            id="officeEndTime"
+            label="Closing time"
+            type="time"
+            required={Boolean(draft.officeHours.startTime)}
+            value={draft.officeHours.endTime}
+            onChange={(e) => updateOfficeTime("endTime", e.target.value)}
+          />
         </div>
       </Card>
 

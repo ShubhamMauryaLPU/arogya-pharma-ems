@@ -1,3 +1,4 @@
+import type { CompanyOfficeHours } from "@/features/company/types";
 import type {
   AttendanceStatus,
   PunchType,
@@ -36,6 +37,7 @@ export interface AttendanceRecord {
 export interface TodayAttendanceResponse {
   success: boolean;
   attendance: AttendanceRecord | null;
+  officeHours?: CompanyOfficeHours | null;
 }
 
 export interface PunchAttendanceInput {
@@ -48,4 +50,16 @@ export interface PunchAttendanceResponse {
   success: boolean;
   attendance: AttendanceRecord;
   distanceMetres: number;
+}
+
+export interface AttendanceSummary {
+  total: number;
+  checkedIn: number;
+  late: number;
+  onLeave: number;
+}
+
+export interface AttendanceSummaryResponse {
+  success: boolean;
+  summary: AttendanceSummary;
 }

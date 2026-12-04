@@ -17,7 +17,18 @@ function flatten(nodes: MenuTreeNode[]): MenuTreeNode[] {
 export function RoleDirectory() {
   const { user } = useAuth();
   const query = useQuery({ queryKey: ["roles", user?.id], queryFn: roleService.list });
-  if (query.isPending) return <p role="status">Loading roles...</p>;
+  if (query.isPending) {
+    return (
+      <div role="status" aria-label="Loading roles" className="space-y-2.5">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div
+            key={index}
+            className="h-10 animate-pulse rounded-md bg-zinc-100 dark:bg-zinc-900"
+          />
+        ))}
+      </div>
+    );
+  }
   if (query.isError) return <p role="alert">{query.error.message}</p>;
   return <div className="overflow-x-auto"><table className="w-full text-left text-sm">
     <thead><tr><th className="p-2">Role</th><th className="p-2">Workspace prefix</th><th className="p-2">Menus</th><th className="p-2">Login</th></tr></thead>

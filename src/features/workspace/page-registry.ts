@@ -17,11 +17,13 @@ import Page15 from "./pages/employee-dashboard";
 import Page16 from "./pages/employee-team";
 import Page17 from "./pages/common-profile";
 import Page18 from "./pages/common-security";
+import Page19 from "./pages/admin-customers";
 
 export const workspacePages = {
   "admin:/admins": Page0,
   "admin:/attendance": Page1,
   "admin:/company": Page2,
+  "admin:/customers": Page19,
   "admin:/dashboard": Page3,
   "admin:/departments/add": Page4,
   "admin:/departments": Page5,
@@ -34,6 +36,7 @@ export const workspacePages = {
   "admin:/roles/create": Page12,
   "admin:/roles": Page13,
   "employee:/attendance": Page14,
+  "employee:/customers": Page19,
   "employee:/dashboard": Page15,
   "employee:/employees": Page8,
   "employee:/employees/add": Page7,

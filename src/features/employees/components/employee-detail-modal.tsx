@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Employee } from "@/features/employees/types";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 function formatDate(value?: string | null) {
   if (!value) return "—";
@@ -41,6 +42,8 @@ export function EmployeeDetailModal({
   employee: Employee | null;
   onClose: () => void;
 }) {
+  useScrollLock(Boolean(employee));
+
   useEffect(() => {
     if (!employee) return;
     const onKeyDown = (event: KeyboardEvent) => {

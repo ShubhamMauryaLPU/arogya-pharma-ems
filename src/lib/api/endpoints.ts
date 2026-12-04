@@ -19,4 +19,7 @@ export const BACKEND_ENDPOINTS = {
   MENUS_COPY: "/api/v1/menu/copy",
   ATTENDANCE_TODAY: "/api/v1/attendance/today",
   ATTENDANCE_PUNCH: "/api/v1/attendance/punch",
+  ATTENDANCE_SUMMARY: "/api/v1/attendance/summary",
+  CUSTOMERS: "/api/v1/user/cust",
+  USERS: "/api/v1/user",
 } as const;

@@ -25,6 +25,7 @@ import {
   MAX_ATTENDANCE_DISTANCE_KM,
 } from "@/features/attendance/utils/geo";
 import { PUNCH_TYPE, type PunchType } from "@/features/employees/types";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { ApiError } from "@/lib/api/client";
 
 interface AttendancePunchModalProps {
@@ -46,6 +47,7 @@ export function AttendancePunchModal({
   onClose,
   onSuccess,
 }: AttendancePunchModalProps) {
+  useScrollLock(true);
   const { user } = useAuth();
   const punchMutation = usePunchAttendance();
 
