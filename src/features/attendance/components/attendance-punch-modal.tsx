@@ -8,6 +8,7 @@ import {
   useState,
   type ChangeEvent,
 } from "react";
+import { X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
@@ -340,14 +341,16 @@ export function AttendancePunchModal({
               location is within 1 km of the company.
             </p>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
+          <button
+            type="button"
+            aria-label="Close"
+            title="Close"
             onClick={onClose}
             disabled={punchMutation.isPending}
+            className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-950/50"
           >
-            Close
-          </Button>
+            <X className="size-4" aria-hidden="true" />
+          </button>
         </div>
 
         <div className="mt-5 space-y-5">

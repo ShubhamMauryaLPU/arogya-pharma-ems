@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Customer } from "@/features/customers/types";
@@ -79,9 +80,15 @@ export function CustomerDetailModal({
               {customer.username ?? customer._id}
             </p>
           </div>
-          <Button type="button" variant="ghost" size="sm" onClick={onClose}>
-            Close
-          </Button>
+          <button
+            type="button"
+            aria-label="Close"
+            title="Close"
+            onClick={onClose}
+            className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">

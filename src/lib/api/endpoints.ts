@@ -22,4 +22,6 @@ export const BACKEND_ENDPOINTS = {
   ATTENDANCE_SUMMARY: "/api/v1/attendance/summary",
   CUSTOMERS: "/api/v1/user/cust",
   USERS: "/api/v1/user",
+  PRODUCTS: "/api/v1/product",
+  INVENTORY: "/api/v1/inventory",
 } as const;
