@@ -3,7 +3,13 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Card } from "@/components/ui/card";
 import { requireAuth } from "@/lib/auth/dal";
-import { canAccessArea, getRoleHomePath, getWorkspacePath, safeMenuPath } from "@/lib/auth/rbac";
+import {
+  canAccessArea,
+  getRoleHomePath,
+  getWorkspacePath,
+  normalizeEmployeeRole,
+  safeMenuPath,
+} from "@/lib/auth/rbac";
 import { fetchBackend } from "@/lib/api/backend";
 import { BACKEND_ENDPOINTS } from "@/lib/api/endpoints";
 import { filterPrivateMenuTree } from "@/features/menus/private-navigation";
@@ -48,7 +54,14 @@ export async function WorkspacePage({ fixedPath, legacyPath, params }: {
   if (adminOnly && !admin) redirect("/unauthorized");
   // Self-service pages retain their existing employee access. Module pages
   // additionally require an assigned menu; URLs do not confer API privileges.
-  const selfService = ["/profile", "/security", "/attendance", "/team"].includes(pagePath);
+  const normalizedRole = normalizeEmployeeRole(session.role);
+  const deliveryTrackingRole =
+    pagePath === "/deliveries" &&
+    normalizedRole !== null &&
+    ["admin", "super_admin", "staff", "delivery_partner"].includes(normalizedRole);
+  const selfService =
+    ["/profile", "/security", "/attendance", "/team"].includes(pagePath) ||
+    deliveryTrackingRole;
   const menus = selfService ? [] : flatten(await assignedMenus());
   const assigned = menus.find(menu => menu.url && isPageWithinMenu(pagePath, menu.url));
   if (!selfService && !assigned) redirect("/unauthorized");

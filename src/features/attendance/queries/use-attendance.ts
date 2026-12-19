@@ -18,6 +18,7 @@ export const attendanceKeys = {
   all: ["attendance"] as const,
   today: (userId?: string) => ["attendance", "today", userId] as const,
   summary: (userId?: string) => ["attendance", "summary", userId] as const,
+  staff: (userId?: string) => ["attendance", "staff", userId] as const,
 };
 
 export function useTodayAttendance() {
@@ -46,6 +47,20 @@ export function useAttendanceSummary() {
       return result.summary;
     },
     enabled: canAccess("admin"),
+  });
+}
+
+export function useStaffAttendanceLogs() {
+  const { user, canAccess } = useAuth();
+  return useQuery({
+    queryKey: attendanceKeys.staff(user?.id),
+    queryFn: async ({ signal }) => {
+      const result = await attendanceService.getStaffLogs(signal);
+      if (!result.success) throw new Error("Unable to load staff attendance logs");
+      return result;
+    },
+    enabled: canAccess("admin"),
+    refetchInterval: 30_000,
   });
 }
 

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ProgressBar, toPercent } from "@/components/ui/progress-bar";
@@ -11,7 +12,17 @@ export function DeliveryPulseCard() {
     <Card
       title="Today's delivery pulse"
       description="Live progress across your delivery team"
-      action={<Badge tone="neutral">In progress</Badge>}
+      action={
+        <div className="flex items-center gap-3">
+          <Badge tone="neutral">In progress</Badge>
+          <Link
+            href="/admin/deliveries"
+            className="text-xs font-medium text-emerald-700 underline underline-offset-2 dark:text-emerald-400"
+          >
+            Live map →
+          </Link>
+        </div>
+      }
     >
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>

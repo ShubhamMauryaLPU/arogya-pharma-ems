@@ -63,3 +63,31 @@ export interface AttendanceSummaryResponse {
   success: boolean;
   summary: AttendanceSummary;
 }
+
+export interface StaffAttendanceEntry {
+  employeeId: string;
+  username: string | null;
+  name: string;
+  email: string;
+  department: string | null;
+  designation: string | null;
+  workLocation: string | null;
+  role: { name: string; label: string } | null;
+  attendanceId: string | null;
+  status: AttendanceStatus;
+  isCheckedIn: boolean;
+  isLate: boolean;
+  checkIn: string | null;
+  checkOut: string | null;
+  totalHours: number | null;
+  sessions: AttendanceSession[];
+  lastPunch: AttendancePunch | null;
+  punchCount: number;
+}
+
+export interface StaffAttendanceResponse {
+  success: boolean;
+  date: string;
+  officeHours: CompanyOfficeHours | null;
+  staff: StaffAttendanceEntry[];
+}

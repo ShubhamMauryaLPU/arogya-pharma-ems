@@ -20,6 +20,7 @@ import Page18 from "./pages/common-security";
 import Page19 from "./pages/admin-customers";
 import Page20 from "./pages/admin-products";
 import InventoryPage from "./pages/common-inventory";
+import DeliveriesPage from "./pages/common-deliveries";
 
 export const workspacePages = {
   "admin:/admins": Page0,
@@ -28,6 +29,7 @@ export const workspacePages = {
   "admin:/customers": Page19,
   "admin:/products": Page20,
   "admin:/inventory": InventoryPage,
+  "admin:/deliveries": DeliveriesPage,
   "admin:/dashboard": Page3,
   "admin:/departments/add": Page4,
   "admin:/departments": Page5,
@@ -43,6 +45,7 @@ export const workspacePages = {
   "employee:/customers": Page19,
   "employee:/products": Page20,
   "employee:/inventory": InventoryPage,
+  "employee:/deliveries": DeliveriesPage,
   "employee:/dashboard": Page15,
   "employee:/employees": Page8,
   "employee:/employees/add": Page7,
